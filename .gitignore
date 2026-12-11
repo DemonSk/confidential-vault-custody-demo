@@ -1,0 +1,42 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build output
+dist/
+dist-ssr/
+build/
+.vite/
+*.tsbuildinfo
+
+# Environment files and secrets
+.env
+.env.*
+!.env.example
+.dev.vars
+*.pem
+*.key
+keystore/
+
+# Cloudflare
+.wrangler/
+
+# Tests
+coverage/
+playwright-report/
+test-results/
+
+# Logs
+logs/
+*.log
+
+# Editors and operating systems
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.local
+.DS_Store
+Thumbs.db
+
+# Local AI tool settings
+.claude/settings.local.json
