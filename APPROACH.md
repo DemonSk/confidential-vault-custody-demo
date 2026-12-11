@@ -69,18 +69,25 @@ Only issues actually encountered are recorded here, with evidence.
 
 ### Found during implementation
 
-_To be completed._
+1. **Encryption is slow without cross-origin isolation.** One amount took 8 to 11 seconds in our browser tests, including the relayer proof. The SDK warns that threads are unavailable unless the server sends `Cross-Origin-Opener-Policy` and `Cross-Origin-Embedder-Policy` headers. We have not yet measured how much the headers help. The interface shows encryption as its own step.
+2. **One keeper transaction settles many vaults.** The finalize transaction for our batcher also contains batch events from other batchers, which number their batches independently. Code that reads the first batch event from a receipt gets another vault's batch. Filter by batcher address first.
+
+3. **The recommended gas budget is too low at our gas price.** The quickstart suggests 0.005 Sepolia ETH. At 1.5 gwei, wallet 2 spent 0.0063 on mint, approve, wrap and deposit. The deposit alone used 3.0 million gas (0.0045 ETH).
+
+_To be extended after the first settlement._
 
 ## AI assistance
 
 | Phase | Tool | Use |
 | --- | --- | --- |
 | Research and planning | Claude Code (Claude Opus 5.5) | Read the SDK source, documentation and verified contracts, made read-only Sepolia calls, and drafted these documents |
+| Minimal live app | Claude Code (Claude Opus 5.5) | Wrote the application and tests, and checked it in a browser with throwaway keys that never sent a transaction |
 
 ### AI mistakes and corrections
 
 | Mistake | How it was found | Correction |
 | --- | --- | --- |
 | The first draft of these documents said the keeper delivered shares in every sampled batch | Checking the sender of each claim transaction before the first commit showed that the depositor had claimed batch 2205 | Corrected here and in RESEARCH.md. Manual claim stays in the plan as a fallback |
+| The transaction recorder took the batch ID from the first batch event in a receipt. For the transaction that settled batch 2210 it recorded 2209, another vault's batch | Running the recorder against real Sepolia settlements, before any project deposit. The first unit test had passed because its sample contained only one vault | Only events from this vault's contracts are recorded. The test now includes another vault's event |
 
 _Further mistakes will be added during development._

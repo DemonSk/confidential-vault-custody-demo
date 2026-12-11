@@ -149,13 +149,13 @@ The SDK error alone is therefore a client-side check of on-chain state. Enforcem
 
 | # | Question | Resolved by |
 | --- | --- | --- |
-| 1 | How long does encryption take in a browser, single-threaded? | First deposit |
-| 2 | Does the SDK worker run under our Vite version without `offloadWorker`? | Milestone 2 |
-| 3 | Do the latest wagmi 3, React 19 and Vite 8 work together with the SDK? Peer ranges allow it; untested | Milestone 2 |
+| 1 | ~~How long does encryption take in a browser, single-threaded?~~ **Answered:** 8 to 11 seconds in three runs, including the relayer proof (headless Chrome, development machine). The two real deposits took 10.3 and 9.9 seconds | First deposit |
+| 2 | ~~Does the SDK worker run under our Vite version without `offloadWorker`?~~ **Answered:** yes, under Vite 8.4.2 in development and production builds | Milestone 2 |
+| 3 | ~~Do the latest wagmi 3, React 19 and Vite 8 work together with the SDK?~~ **Answered:** yes for connecting, signing a permit and encrypting. Minting, wrapping and depositing also work with a real wallet | First deposit |
 | 4 | How many wallet prompts does a first deposit show? Expected: mint, approve, wrap, permit, join | First deposit |
 | 5 | Does the relayer independently reject an unauthorized request that bypasses the SDK check? Documented, not observed | Optional test in milestone 5 |
 | 6 | Will the keeper be running during the recording? Every step has a manual fallback | Milestone 4 |
-| 7 | Is the public RPC reliable enough? `eth_getLogs` timed out on 5,400-block ranges during this research | Milestone 2; use receipts by hash, not log scans |
+| 7 | Is the public RPC reliable enough? `eth_getLogs` timed out on 5,400-block ranges during this research | Narrow scans work: 2,000 blocks filtered by the batcher took under 0.3 seconds. The app scans from the dispatch block only |
 
 ## Sources
 

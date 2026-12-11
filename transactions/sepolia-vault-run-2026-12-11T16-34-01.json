@@ -1,0 +1,270 @@
+{
+  "schemaVersion": 1,
+  "exportedAt": "2026-12-11T16:34:01.103Z",
+  "network": {
+    "name": "Ethereum Sepolia",
+    "chainId": 11155111,
+    "testnet": true
+  },
+  "vault": {
+    "id": "steakhouse-usdc-high-yield",
+    "contracts": {
+      "usdc": "0x9b5Cd13b8eFbB58Dc25A05CF411D8056058aDFfF",
+      "cUsdc": "0x7c5BF43B851c1dff1a4feE8dB225b87f2C223639",
+      "depositBatcher": "0x5964855395836727Cf62E32d534B54Ccd855eB03",
+      "redeemBatcher": "0xd06F2a95A810F25745f9dCC1EBb8755877A81726",
+      "cShare": "0x9A4Ae4951A756B4742ba3a330911af6c1502eA70",
+      "erc4626Vault": "0x8c309e5F28CA7fAdE124ac2436F8d476bd6C6f74"
+    }
+  },
+  "transactions": [
+    {
+      "hash": "0x8f91b4c30d4ba35b9bf0e8cffba692373dd91cf4e167e1f0dd7ea676d8b1d169",
+      "chainId": 11155111,
+      "type": "deposit",
+      "status": "confirmed",
+      "origin": "app",
+      "sender": "0x6BC91149Af9Ca7fDbf60A1375E2e4588b1b907eA",
+      "targetContract": "0x7c5BF43B851c1dff1a4feE8dB225b87f2C223639",
+      "submittedAt": "2026-12-11T16:26:17.412Z",
+      "blockNumber": "12316729",
+      "blockTimestamp": "2026-12-11T16:26:24.000Z",
+      "gasUsed": "2948712",
+      "batchId": "2212",
+      "handles": [
+        {
+          "event": "ConfidentialTransfer",
+          "contract": "0x7c5BF43B851c1dff1a4feE8dB225b87f2C223639",
+          "handle": "0xa62871b5f7eada87a429656bc9911ad81e82b9d5d5ff0000000000aa36a70500"
+        },
+        {
+          "event": "Joined",
+          "contract": "0x5964855395836727Cf62E32d534B54Ccd855eB03",
+          "handle": "0x99744fa4b4d514481181d9ebbba699d30573f9126fff0000000000aa36a70500"
+        },
+        {
+          "event": "ConfidentialTransfer",
+          "contract": "0x7c5BF43B851c1dff1a4feE8dB225b87f2C223639",
+          "handle": "0x53ed4ea3adcad93ff8d373a4f91de2cd528cc7c6a7ff0000000000aa36a70500"
+        }
+      ],
+      "events": [
+        {
+          "contract": "0x7c5BF43B851c1dff1a4feE8dB225b87f2C223639",
+          "name": "ConfidentialTransfer",
+          "args": {
+            "from": "0x6BC91149Af9Ca7fDbf60A1375E2e4588b1b907eA",
+            "to": "0x5964855395836727Cf62E32d534B54Ccd855eB03",
+            "amount": "0xa62871b5f7eada87a429656bc9911ad81e82b9d5d5ff0000000000aa36a70500"
+          }
+        },
+        {
+          "contract": "0x5964855395836727Cf62E32d534B54Ccd855eB03",
+          "name": "Joined",
+          "args": {
+            "batchId": "2212",
+            "account": "0x6BC91149Af9Ca7fDbf60A1375E2e4588b1b907eA",
+            "amount": "0x99744fa4b4d514481181d9ebbba699d30573f9126fff0000000000aa36a70500"
+          }
+        },
+        {
+          "contract": "0x7c5BF43B851c1dff1a4feE8dB225b87f2C223639",
+          "name": "ConfidentialTransfer",
+          "args": {
+            "from": "0x5964855395836727Cf62E32d534B54Ccd855eB03",
+            "to": "0x6BC91149Af9Ca7fDbf60A1375E2e4588b1b907eA",
+            "amount": "0x53ed4ea3adcad93ff8d373a4f91de2cd528cc7c6a7ff0000000000aa36a70500"
+          }
+        }
+      ],
+      "encryptionMs": 10325
+    },
+    {
+      "hash": "0x24432635bd8b5b1eaf40e67515feb56f2e783004ee2016891a379bfed652c032",
+      "chainId": 11155111,
+      "type": "mint",
+      "status": "confirmed",
+      "origin": "app",
+      "sender": "0x9d96825674059c1c7bB9404BA51938BE3F806DF0",
+      "targetContract": "0x9b5Cd13b8eFbB58Dc25A05CF411D8056058aDFfF",
+      "submittedAt": "2026-12-11T16:29:18.632Z",
+      "blockNumber": "12316744",
+      "blockTimestamp": "2026-12-11T16:29:24.000Z",
+      "gasUsed": "140988",
+      "batchId": null,
+      "handles": [],
+      "events": [
+        {
+          "contract": "0x9b5Cd13b8eFbB58Dc25A05CF411D8056058aDFfF",
+          "name": "Transfer",
+          "args": {
+            "from": "0x0000000000000000000000000000000000000000",
+            "to": "0x9d96825674059c1c7bB9404BA51938BE3F806DF0",
+            "value": "44000000000"
+          }
+        }
+      ],
+      "encryptionMs": null
+    },
+    {
+      "hash": "0xf58912c18cabfd9370f79bde92531c6e7964b2c3fbbd7f993099e2afcc319482",
+      "chainId": 11155111,
+      "type": "approve",
+      "status": "confirmed",
+      "origin": "app",
+      "sender": "0x9d96825674059c1c7bB9404BA51938BE3F806DF0",
+      "targetContract": "0x9b5Cd13b8eFbB58Dc25A05CF411D8056058aDFfF",
+      "submittedAt": "2026-12-11T16:30:00.298Z",
+      "blockNumber": "12316747",
+      "blockTimestamp": "2026-12-11T16:30:12.000Z",
+      "gasUsed": "128285",
+      "batchId": null,
+      "handles": [],
+      "events": [
+        {
+          "contract": "0x9b5Cd13b8eFbB58Dc25A05CF411D8056058aDFfF",
+          "name": "Approval",
+          "args": {
+            "owner": "0x9d96825674059c1c7bB9404BA51938BE3F806DF0",
+            "spender": "0x7c5BF43B851c1dff1a4feE8dB225b87f2C223639",
+            "value": "22000000000"
+          }
+        }
+      ],
+      "encryptionMs": null
+    },
+    {
+      "hash": "0x8e3da61097187c7b9d2e0a981e2bd41445274213a8bdd9aa2d3ead89387ac98e",
+      "chainId": 11155111,
+      "type": "wrap",
+      "status": "confirmed",
+      "origin": "app",
+      "sender": "0x9d96825674059c1c7bB9404BA51938BE3F806DF0",
+      "targetContract": "0x7c5BF43B851c1dff1a4feE8dB225b87f2C223639",
+      "submittedAt": "2026-12-11T16:30:19.002Z",
+      "blockNumber": "12316748",
+      "blockTimestamp": "2026-12-11T16:30:24.000Z",
+      "gasUsed": "935157",
+      "batchId": null,
+      "handles": [
+        {
+          "event": "ConfidentialTransfer",
+          "contract": "0x7c5BF43B851c1dff1a4feE8dB225b87f2C223639",
+          "handle": "0xbdf9182f916cca758cc66bab0f625bfee09ae95b0fff0000000000aa36a70500"
+        },
+        {
+          "event": "Wrap",
+          "contract": "0x7c5BF43B851c1dff1a4feE8dB225b87f2C223639",
+          "handle": "0xbdf9182f916cca758cc66bab0f625bfee09ae95b0fff0000000000aa36a70500"
+        }
+      ],
+      "events": [
+        {
+          "contract": "0x9b5Cd13b8eFbB58Dc25A05CF411D8056058aDFfF",
+          "name": "Transfer",
+          "args": {
+            "from": "0x9d96825674059c1c7bB9404BA51938BE3F806DF0",
+            "to": "0x7c5BF43B851c1dff1a4feE8dB225b87f2C223639",
+            "value": "22000000000"
+          }
+        },
+        {
+          "contract": "0x7c5BF43B851c1dff1a4feE8dB225b87f2C223639",
+          "name": "ConfidentialTransfer",
+          "args": {
+            "from": "0x0000000000000000000000000000000000000000",
+            "to": "0x9d96825674059c1c7bB9404BA51938BE3F806DF0",
+            "amount": "0xbdf9182f916cca758cc66bab0f625bfee09ae95b0fff0000000000aa36a70500"
+          }
+        },
+        {
+          "contract": "0x7c5BF43B851c1dff1a4feE8dB225b87f2C223639",
+          "name": "Wrap",
+          "args": {
+            "to": "0x9d96825674059c1c7bB9404BA51938BE3F806DF0",
+            "roundedAmount": "22000000000",
+            "encryptedWrappedAmount": "0xbdf9182f916cca758cc66bab0f625bfee09ae95b0fff0000000000aa36a70500"
+          }
+        }
+      ],
+      "encryptionMs": null
+    },
+    {
+      "hash": "0x5b39a0a1ae8bd119279ca9e48db46f1846066d64bfbf44d87def6bb6a876beda",
+      "chainId": 11155111,
+      "type": "deposit",
+      "status": "confirmed",
+      "origin": "app",
+      "sender": "0x9d96825674059c1c7bB9404BA51938BE3F806DF0",
+      "targetContract": "0x7c5BF43B851c1dff1a4feE8dB225b87f2C223639",
+      "submittedAt": "2026-12-11T16:31:20.103Z",
+      "blockNumber": "12316753",
+      "blockTimestamp": "2026-12-11T16:31:24.000Z",
+      "gasUsed": "3003978",
+      "batchId": "2212",
+      "handles": [
+        {
+          "event": "ConfidentialTransfer",
+          "contract": "0x7c5BF43B851c1dff1a4feE8dB225b87f2C223639",
+          "handle": "0xcb3e15214168e6847898f82a44b16b90e463f0fc9cff0000000000aa36a70500"
+        },
+        {
+          "event": "Joined",
+          "contract": "0x5964855395836727Cf62E32d534B54Ccd855eB03",
+          "handle": "0xd7768799574f5ff5e2676ba900121732c2cd07ab98ff0000000000aa36a70500"
+        },
+        {
+          "event": "ConfidentialTransfer",
+          "contract": "0x7c5BF43B851c1dff1a4feE8dB225b87f2C223639",
+          "handle": "0xbec30ddfba10b4ba760978ff80cfacda44013d77baff0000000000aa36a70500"
+        }
+      ],
+      "events": [
+        {
+          "contract": "0x7c5BF43B851c1dff1a4feE8dB225b87f2C223639",
+          "name": "ConfidentialTransfer",
+          "args": {
+            "from": "0x9d96825674059c1c7bB9404BA51938BE3F806DF0",
+            "to": "0x5964855395836727Cf62E32d534B54Ccd855eB03",
+            "amount": "0xcb3e15214168e6847898f82a44b16b90e463f0fc9cff0000000000aa36a70500"
+          }
+        },
+        {
+          "contract": "0x5964855395836727Cf62E32d534B54Ccd855eB03",
+          "name": "Joined",
+          "args": {
+            "batchId": "2212",
+            "account": "0x9d96825674059c1c7bB9404BA51938BE3F806DF0",
+            "amount": "0xd7768799574f5ff5e2676ba900121732c2cd07ab98ff0000000000aa36a70500"
+          }
+        },
+        {
+          "contract": "0x7c5BF43B851c1dff1a4feE8dB225b87f2C223639",
+          "name": "ConfidentialTransfer",
+          "args": {
+            "from": "0x5964855395836727Cf62E32d534B54Ccd855eB03",
+            "to": "0x9d96825674059c1c7bB9404BA51938BE3F806DF0",
+            "amount": "0xbec30ddfba10b4ba760978ff80cfacda44013d77baff0000000000aa36a70500"
+          }
+        }
+      ],
+      "encryptionMs": 9940
+    }
+  ],
+  "batches": [
+    {
+      "batcher": "0x5964855395836727Cf62E32d534B54Ccd855eB03",
+      "batchId": "2212",
+      "state": "pending",
+      "createdAt": "2026-12-11T16:25:00.000Z",
+      "dispatchableAt": "2026-12-11T17:23:00.000Z",
+      "dispatchedAt": null,
+      "exchangeRate": null,
+      "observedAt": "2026-12-11T16:26:24.000Z"
+    }
+  ],
+  "voluntarilyDisclosedDemoData": {
+    "notice": "These testnet values are encrypted on-chain. The wallet owner decrypted them and chose to publish them for this demo.",
+    "values": []
+  }
+}

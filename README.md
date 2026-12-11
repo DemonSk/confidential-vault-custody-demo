@@ -5,7 +5,7 @@
 
 A web application that lets an institutional custody customer deposit stablecoins into a yield vault on Ethereum Sepolia while keeping the individual deposit amount and position encrypted on-chain.
 
-**Status:** research and planning complete. The application is not implemented yet. See [PLAN.md](PLAN.md).
+**Status:** a minimal live mode runs locally, and a test run has deposited from two wallets into Sepolia batch 2212. The final recorded run, demo mode and deployment are pending. See [PLAN.md](PLAN.md).
 
 | Document | Contents |
 | --- | --- |
@@ -128,14 +128,14 @@ Use test wallets that never held real funds. The application never asks for a pr
 | ERC-4626 vault | [`0x8c309e5F28CA7fAdE124ac2436F8d476bd6C6f74`](https://eth-sepolia.blockscout.com/address/0x8c309e5F28CA7fAdE124ac2436F8d476bd6C6f74) |
 | ACL | [`0xf0Ffdc93b7E186bC2f8CB3dAA75D86d1930A433D`](https://eth-sepolia.blockscout.com/address/0xf0Ffdc93b7E186bC2f8CB3dAA75D86d1930A433D) |
 
-**Project transactions:** _none yet. To be filled in from the actual run._
+**Test run transactions** (2026-12-11, batch 2212). These are a rehearsal. The final run, made while recording the presentation, will replace them and supply the demo mode data. Wallet 1 was funded manually before the app existed. Every other wallet transaction was sent from the app.
 
-| Step | Transaction |
-| --- | --- |
-| Mint | _pending_ |
-| Approve | _pending_ |
-| Shield (wrap) | _pending_ |
-| Join batch | _pending_ |
-| Dispatch | _pending_ |
-| Finalize | _pending_ |
-| Claim | _pending_ |
+| Step | Wallet 1 | Wallet 2 |
+| --- | --- | --- |
+| Mint | [`0x8a6c…6848`](https://sepolia.etherscan.io/tx/0x8a6ca4f88b3b11c5c33776e4ef0cccebce4817096160fc3f0a698b58b7e06848) | [`0x2443…c032`](https://sepolia.etherscan.io/tx/0x24432635bd8b5b1eaf40e67515feb56f2e783004ee2016891a379bfed652c032) |
+| Approve | [`0xc8b8…a2a4`](https://sepolia.etherscan.io/tx/0xc8b83535d074adf303c2803f37c9211cf225cc6e2b36358f7434c36b92dea2a4) | [`0xf589…9482`](https://sepolia.etherscan.io/tx/0xf58912c18cabfd9370f79bde92531c6e7964b2c3fbbd7f993099e2afcc319482) |
+| Shield (wrap) | [`0x055a…811c`](https://sepolia.etherscan.io/tx/0x055ad8d33f3e4ad507bbea134929e8fedc1f15cfd82bdf65242826ac9f10811c) | [`0x8e3d…c98e`](https://sepolia.etherscan.io/tx/0x8e3da61097187c7b9d2e0a981e2bd41445274213a8bdd9aa2d3ead89387ac98e) |
+| Join batch | [`0x8f91…d169`](https://sepolia.etherscan.io/tx/0x8f91b4c30d4ba35b9bf0e8cffba692373dd91cf4e167e1f0dd7ea676d8b1d169) | [`0x5b39…beda`](https://sepolia.etherscan.io/tx/0x5b39a0a1ae8bd119279ca9e48db46f1846066d64bfbf44d87def6bb6a876beda) |
+| Dispatch | _pending_ | _pending_ |
+| Finalize | _pending_ | _pending_ |
+| Claim | _pending_ | _pending_ |

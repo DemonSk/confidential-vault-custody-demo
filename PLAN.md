@@ -1,5 +1,7 @@
 # Plan
 
+**Run strategy:** the batch 2212 deposits are a rehearsal. The final run starts from scratch while recording the presentation, and demo mode is published from that run. Demo mode is built against the rehearsal export first, so the final export only replaces one data file. Deployment comes last, with both the live page and the demo page.
+
 Target: about **five focused hours**, excluding batch waiting time.
 
 **Priority: submit the first deposit as early as possible.** Sepolia batches settle about once per hour, so milestones 4 to 8 depend on a deposit being in flight.
@@ -24,25 +26,25 @@ Target: about **five focused hours**, excluding batch waiting time.
 - [x] Identify the latest stable SDK and read its source at the release tag
 - [x] Verify the vault contracts, permissions and batch timing on Sepolia
 - [x] Document findings and open questions
-- [ ] Create two dedicated Sepolia test wallets: A (customer) and B (second depositor and unauthorized viewer)
-- [ ] Fund both with Sepolia ETH
+- [x] Create two dedicated Sepolia test wallets: A (customer) and B (second depositor and unauthorized viewer)
+- [x] Fund both with Sepolia ETH
 - [ ] Choose a Sepolia RPC endpoint
 
 **Outcome:** everything needed for the first transaction is ready.
 
 **Acceptance criteria**
-- Both wallets hold at least 0.005 Sepolia ETH, the amount the official quickstart recommends
+- Both wallets hold at least 0.02 Sepolia ETH. The 0.005 the official quickstart recommends was not enough: wallet 2 spent 0.0063 on its four transactions at 1.5 gwei
 - Neither wallet has ever held real funds
 
 ## 2. Minimal live frontend
 
-- [ ] Scaffold React, TypeScript and Vite
-- [ ] Install exact versions of the Zama SDK packages, Wagmi, Viem and TanStack Query
-- [ ] Configure Wagmi, the Zama `sepolia` preset and `ZamaProvider`
-- [ ] Add wallet connection and a Sepolia network check
-- [ ] Define the vault once with `defineVault`
-- [ ] Add plain buttons: mint, shield, deposit
-- [ ] Confirm the encryption worker starts; if not, configure `offloadWorker`
+- [x] Scaffold React, TypeScript and Vite
+- [x] Install exact versions of the Zama SDK packages, Wagmi, Viem and TanStack Query
+- [x] Configure Wagmi, the Zama `sepolia` preset and `ZamaProvider`
+- [x] Add wallet connection and a Sepolia network check
+- [x] Define the vault once with `defineVault`
+- [x] Add plain buttons: mint, shield, deposit
+- [x] Confirm the encryption worker starts. It does under Vite 8.4.2, in development and in the production build, so `offloadWorker` is not needed
 
 **Outcome:** an unstyled page that can perform a deposit.
 
@@ -53,10 +55,12 @@ Target: about **five focused hours**, excluding batch waiting time.
 
 ## 3. First successful Sepolia deposit
 
-- [ ] Mint and shield test USDC with wallet A
-- [ ] Deposit a distinctive amount, such as 25 USDC
-- [ ] Save the transaction hash when submitted, and the batch reference when confirmed, to local storage
-- [ ] With wallet B, deposit a different amount into the **same batch**
+_The app supports every step below, and the settlement steps of milestone 4. Items are ticked only after the real run._
+
+- [x] Mint and shield test USDC with wallet A (done manually, before the app existed)
+- [x] Deposit an amount that differs from the public wrapped amount
+- [x] Save the transaction hash when submitted, and the batch reference when confirmed, to local storage
+- [x] With wallet B, deposit a different amount into the **same batch** (2212)
 - [ ] Handle `VaultJoinUnconfirmedError` without offering a retry
 - [ ] Record encryption time and the number of wallet prompts
 
@@ -112,6 +116,8 @@ Target: about **five focused hours**, excluding batch waiting time.
 
 ## 7. Recording actual transaction data
 
+- [ ] Add a way to clear the saved record, so the final run starts with an empty history
+- [ ] Make the final run from scratch, preferably with two new test wallets, and export it
 - [ ] Fetch all seven transaction receipts by hash
 - [ ] Record hashes, blocks, timestamps, senders, handles, the batch total and the exchange rate
 - [ ] Record wallet A's decrypted shares, marked as deliberately disclosed for the demo
@@ -126,7 +132,8 @@ Target: about **five focused hours**, excluding batch waiting time.
 
 ## 8. Wallet-free demo mode
 
-- [ ] Build a step-by-step replay from the recorded file
+- [ ] Build a step-by-step replay from one recorded file, using the rehearsal export until the final one exists
+- [ ] Replace the rehearsal export with the final run
 - [ ] Link each on-chain step to its transaction
 - [ ] Explain encryption, access control, settlement and decryption in plain language
 - [ ] Label the data as recorded, with its date
@@ -140,7 +147,7 @@ Target: about **five focused hours**, excluding batch waiting time.
 
 ## 9. Deployment and documentation
 
-- [ ] Deploy to Cloudflare Pages
+- [ ] Deploy one site to Cloudflare Pages with a live page (connect, mint, wrap, deposit, decrypt) and a demo page
 - [ ] Repeat a live deposit on the deployed site
 - [ ] Optional: add a Content Security Policy that includes the RPC, relayer and FHE key storage hosts
 - [ ] Replace every pending section in the README
