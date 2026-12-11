@@ -1,0 +1,79 @@
+import {
+  encodeAbiParameters,
+  encodeEventTopics,
+  type Address,
+  type Hex,
+  type TransactionReceipt,
+} from "viem";
+import { describe, expect, it } from "vitest";
+import { recordedEventsAbi } from "../config/abis";
+import { contracts } from "../config/vault";
+import { readReceipt } from "./receipt";
+
+const account: Address = "0x70997970C51812dc3A010C7d01b50e0d17dc79C8";
+const handle = `0x${"ab".repeat(32)}` as Hex;
+
+function receiptWith(status: "success" | "reverted") {
+  const transfer = {
+    address: contracts.cUsdc.toLowerCase(),
+    topics: encodeEventTopics({
+      abi: recordedEventsAbi,
+      eventName: "ConfidentialTransfer",
+      args: { from: account, to: contracts.depositBatcher, amount: handle },
+    }),
+    data: "0x",
+  };
+  const joined = {
+    address: contracts.depositBatcher.toLowerCase(),
+    topics: encodeEventTopics({
+      abi: recordedEventsAbi,
+      eventName: "Joined",
+      args: { batchId: 2211n, account },
+    }),
+    data: encodeAbiParameters([{ type: "bytes32" }], [handle]),
+  };
+  // Another vault's batcher in the same transaction, with its own batch number.
+  const foreign = {
+    address: "0xd12d000000000000000000000000000000000000",
+    topics: encodeEventTopics({
+      abi: recordedEventsAbi,
+      eventName: "BatchCanceled",
+      args: { batchId: 7n },
+    }),
+    data: "0x",
+  };
+  return {
+    status,
+    from: account.toLowerCase(),
+    to: contracts.cUsdc.toLowerCase(),
+    blockNumber: 123n,
+    gasUsed: 456n,
+    logs: status === "success" ? [foreign, transfer, joined] : [],
+  } as unknown as TransactionReceipt;
+}
+
+describe("readReceipt", () => {
+  it("records the batch, the handles and checksummed addresses of a deposit, ignoring other vaults", () => {
+    const record = readReceipt(receiptWith("success"), { timestamp: 1_797_002_712n });
+    expect(record).toMatchObject({
+      status: "confirmed",
+      sender: account,
+      targetContract: contracts.cUsdc,
+      blockNumber: "123",
+      blockTimestamp: new Date(1_797_002_712_000).toISOString(),
+      batchId: "2211",
+      handles: [
+        { event: "ConfidentialTransfer", contract: contracts.cUsdc, handle },
+        { event: "Joined", contract: contracts.depositBatcher, handle },
+      ],
+    });
+    expect(record.events?.map((event) => event.name)).toEqual(["ConfidentialTransfer", "Joined"]);
+    expect(() => JSON.stringify(record)).not.toThrow();
+  });
+
+  it("keeps the known batch when a transaction reverts", () => {
+    const record = readReceipt(receiptWith("reverted"), { timestamp: 1n });
+    expect(record.status).toBe("reverted");
+    expect(record).not.toHaveProperty("batchId");
+  });
+});

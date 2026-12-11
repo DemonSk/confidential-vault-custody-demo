@@ -1,0 +1,80 @@
+import type { Address, Hex } from "viem";
+
+export type TransactionType =
+  | "mint"
+  | "approve"
+  | "wrap"
+  | "deposit"
+  | "dispatch"
+  | "finalize"
+  | "claim"
+  | "quit"
+  | "other";
+
+/** `replaced`: the wallet cancelled it or sent a different transaction with the same nonce. */
+export type TransactionStatus = "submitted" | "confirmed" | "reverted" | "replaced";
+
+export interface RecordedEvent {
+  contract: Address;
+  name: string;
+  /** Decoded arguments. Integers are decimal strings. */
+  args: Record<string, string>;
+}
+
+/** A reference to an encrypted value. It is public and reveals nothing about the amount. */
+export interface RecordedHandle {
+  event: string;
+  contract: Address;
+  handle: Hex;
+}
+
+export interface TransactionRecord {
+  hash: Hex;
+  chainId: number;
+  type: TransactionType;
+  status: TransactionStatus;
+  /** `keeper`: found on-chain, not sent from this app. */
+  origin: "app" | "keeper";
+  sender: Address | null;
+  targetContract: Address | null;
+  /** When this browser learned the hash. Absent for transactions found on-chain. */
+  submittedAt: string | null;
+  blockNumber: string | null;
+  blockTimestamp: string | null;
+  gasUsed: string | null;
+  batchId: string | null;
+  handles: RecordedHandle[];
+  events: RecordedEvent[];
+  /** Browser encryption time for a deposit. */
+  encryptionMs: number | null;
+}
+
+export interface BatchRecord {
+  batcher: Address;
+  batchId: string;
+  state: "pending" | "dispatched" | "finalized" | "canceled";
+  createdAt: string;
+  dispatchableAt: string;
+  dispatchedAt: string | null;
+  exchangeRate: { rate: string; decimals: number } | null;
+  observedAt: string;
+}
+
+/** A decrypted testnet value the user chose to publish. Never written automatically. */
+export interface DisclosedValue {
+  label: string;
+  account: Address;
+  contract: Address;
+  handle: Hex;
+  value: string;
+  decimals: number;
+  symbol: string;
+  disclosedAt: string;
+}
+
+export interface DemoRecord {
+  version: 1;
+  transactions: TransactionRecord[];
+  batches: BatchRecord[];
+  disclosed: DisclosedValue[];
+}

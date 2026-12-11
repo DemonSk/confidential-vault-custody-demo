@@ -90,9 +90,28 @@ There is no project backend. The Sepolia relayer needs no API key. A mainnet dep
 
 ## Setup
 
-_Pending implementation. Commands will be added and tested once the application exists._
+Requirements: Node.js 22.12 or later, a browser wallet, and Sepolia ETH for gas.
 
-Expected requirements: Node.js 22 or later, a browser wallet on Sepolia, and Sepolia ETH for gas. Demo mode will need only a browser. Never commit private keys; the application does not need any.
+```bash
+npm ci
+cp .env.example .env.local   # optional: set your own Sepolia RPC endpoint
+npm run dev                  # http://localhost:5173
+```
+
+| Command | Purpose |
+| --- | --- |
+| `npm run typecheck` | Type check |
+| `npm test` | Unit tests |
+| `npm run build` | Type check and production build |
+| `npm run preview` | Serve the production build locally |
+
+| Variable | Required | Purpose |
+| --- | --- | --- |
+| `VITE_SEPOLIA_RPC_URL` | No | Sepolia RPC endpoint. It is compiled into the public bundle, so never use an unrestricted key |
+
+Use test wallets that never held real funds. The application never asks for a private key. The SDK's decryption key and signed permits stay in memory, so a page reload asks for one new signature.
+
+**Transaction record.** The app saves each transaction's public data in the browser's local storage and exports it as JSON. Decrypted values are added only when the user chooses to disclose them, in a separate section marked as voluntarily disclosed.
 
 ## Verified reference
 
