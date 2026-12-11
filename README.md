@@ -5,7 +5,7 @@
 
 A web application that lets an institutional custody customer deposit stablecoins into a yield vault on Ethereum Sepolia while keeping the individual deposit amount and position encrypted on-chain.
 
-**Status:** a minimal live mode runs locally, and a test run has deposited from two wallets into Sepolia batch 2212. The final recorded run, demo mode and deployment are pending. See [PLAN.md](PLAN.md).
+**Status:** a minimal live mode runs locally, and a test run has taken two wallets' deposits through settlement in Sepolia batch 2212. The final recorded run, demo mode and deployment are pending. See [PLAN.md](PLAN.md).
 
 | Document | Contents |
 | --- | --- |
@@ -136,6 +136,6 @@ Use test wallets that never held real funds. The application never asks for a pr
 | Approve | [`0xc8b8…a2a4`](https://sepolia.etherscan.io/tx/0xc8b83535d074adf303c2803f37c9211cf225cc6e2b36358f7434c36b92dea2a4) | [`0xf589…9482`](https://sepolia.etherscan.io/tx/0xf58912c18cabfd9370f79bde92531c6e7964b2c3fbbd7f993099e2afcc319482) |
 | Shield (wrap) | [`0x055a…811c`](https://sepolia.etherscan.io/tx/0x055ad8d33f3e4ad507bbea134929e8fedc1f15cfd82bdf65242826ac9f10811c) | [`0x8e3d…c98e`](https://sepolia.etherscan.io/tx/0x8e3da61097187c7b9d2e0a981e2bd41445274213a8bdd9aa2d3ead89387ac98e) |
 | Join batch | [`0x8f91…d169`](https://sepolia.etherscan.io/tx/0x8f91b4c30d4ba35b9bf0e8cffba692373dd91cf4e167e1f0dd7ea676d8b1d169) | [`0x5b39…beda`](https://sepolia.etherscan.io/tx/0x5b39a0a1ae8bd119279ca9e48db46f1846066d64bfbf44d87def6bb6a876beda) |
-| Dispatch | _pending_ | _pending_ |
-| Finalize | _pending_ | _pending_ |
-| Claim | _pending_ | _pending_ |
+| Dispatch (both wallets) | [`0x1a6b…c001`](https://sepolia.etherscan.io/tx/0x1a6b649958624156dd15c3c893b3ae51f3e112f83c962790d34c0eb44ebcc001) | same |
+| Finalize (both wallets) | [`0xaf9a…8632`](https://sepolia.etherscan.io/tx/0xaf9a9fde04e8ade9b122b6c5e2af9b993e0cb4350db6276f1b1ec8827ea88632) | same |
+| Claim (both wallets) | [`0x8a19…588a`](https://sepolia.etherscan.io/tx/0x8a19c50911b34060b2ee2adfd240c845ed0f6feac645c411730667c38f9d588a) | same |

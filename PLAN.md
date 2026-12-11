@@ -73,11 +73,11 @@ _The app supports every step below, and the settlement steps of milestone 4. Ite
 
 ## 4. Batch settlement and share decryption
 
-- [ ] Track the batch with `useBatch`, with a view for every state
-- [ ] Show the earliest dispatch time, worded as "at the earliest"
+- [x] Track the batch with `useBatch`, with a view for every state
+- [x] Show the earliest dispatch time, worded as "at the earliest"
 - [ ] Offer manual claim when the keeper is late
-- [ ] Request one decryption permit covering cUSDC, the batcher and cShare
-- [ ] Decrypt wallet A's shares, started by a click
+- [x] Request one decryption permit covering cUSDC, the batcher and cShare
+- [x] Decrypt wallet A's shares, started by a click. Both wallets showed the expected amounts
 
 **Outcome:** a complete deposit lifecycle.
 
