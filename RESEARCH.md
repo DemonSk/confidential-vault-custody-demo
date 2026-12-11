@@ -125,7 +125,7 @@ Off-chain steps: encryption and proof generation (before 4), public decryption o
 2. The SDK reads `ACL.persistAllowed(handle, walletB)` on-chain and gets `false`.
 3. The SDK throws `NotEntitledError` (code `NOT_ENTITLED`) **before contacting the relayer**.
 
-The SDK error alone is therefore a client-side check of on-chain state. Enforcement does not depend on it: the Gateway keeps its own ACL copy and verifies permissions before triggering the KMS **[D]**. The demo should show the on-chain ACL result next to the SDK error.
+The SDK error alone is therefore a client-side check of on-chain state. Enforcement does not depend on it: the Gateway keeps its own ACL copy and verifies permissions before triggering the KMS **[D]**. We confirmed an independent refusal on 2026-12-11: with the SDK check forced to pass, a wallet without permission signed a request for a batch 2212 share balance, and the relayer rejected it with `not_allowed_on_host_acl` **[C]**. The demo should show the on-chain ACL result next to the SDK error.
 
 ## 7. Confidentiality boundary
 
@@ -153,7 +153,7 @@ The SDK error alone is therefore a client-side check of on-chain state. Enforcem
 | 2 | ~~Does the SDK worker run under our Vite version without `offloadWorker`?~~ **Answered:** yes, under Vite 8.4.2 in development and production builds | Milestone 2 |
 | 3 | ~~Do the latest wagmi 3, React 19 and Vite 8 work together with the SDK?~~ **Answered:** yes for connecting, signing a permit and encrypting. Minting, wrapping and depositing also work with a real wallet | First deposit |
 | 4 | How many wallet prompts does a first deposit show? Expected: mint, approve, wrap, permit, join | First deposit |
-| 5 | Does the relayer independently reject an unauthorized request that bypasses the SDK check? Documented, not observed | Optional test in milestone 5 |
+| 5 | ~~Does the relayer independently reject an unauthorized request that bypasses the SDK check?~~ **Answered:** yes, with `not_allowed_on_host_acl`. See section 6 | Milestone 5 |
 | 6 | Will the keeper be running during the recording? Every step has a manual fallback | Milestone 4 |
 | 7 | Is the public RPC reliable enough? `eth_getLogs` timed out on 5,400-block ranges during this research | Narrow scans work: 2,000 blocks filtered by the batcher took under 0.3 seconds. The app scans from the dispatch block only |
 

@@ -72,9 +72,25 @@ export interface DisclosedValue {
   disclosedAt: string;
 }
 
+/** One attempt to decrypt a wallet's vault shares. A decrypted value is never stored here. */
+export interface AccessCheck {
+  owner: Address;
+  requester: Address;
+  contract: Address;
+  handle: Hex;
+  /** `ACL.persistAllowed` for each wallet, read on-chain. */
+  ownerAllowed: boolean;
+  requesterAllowed: boolean;
+  outcome: "decrypted" | "refused";
+  /** The SDK error code of a refusal. */
+  errorCode: string | null;
+  checkedAt: string;
+}
+
 export interface DemoRecord {
   version: 1;
   transactions: TransactionRecord[];
   batches: BatchRecord[];
   disclosed: DisclosedValue[];
+  accessChecks: AccessCheck[];
 }

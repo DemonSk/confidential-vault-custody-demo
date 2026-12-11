@@ -1,7 +1,7 @@
-import { useGrantPermit, useHasPermit } from "@zama-fhe/react-sdk";
 import type { Address } from "viem";
-import { contracts, permitContracts, TOKEN_DECIMALS } from "../config/vault";
+import { contracts, TOKEN_DECIMALS } from "../config/vault";
 import { formatAmount } from "../lib/format";
+import { useDecryptionPermit } from "./DecryptionPermit";
 import { EncryptedValue } from "./EncryptedValue";
 import { ErrorNote, Row, Section } from "./ui";
 import { useBalances } from "./useBalances";
@@ -10,8 +10,7 @@ import { useVaultCheck } from "./useVaultCheck";
 export function TokenBalances({ account }: { account: Address }) {
   const balances = useBalances(account);
   const vaultCheck = useVaultCheck();
-  const permit = useHasPermit({ contractAddresses: permitContracts });
-  const grant = useGrantPermit();
+  const permit = useDecryptionPermit();
 
   return (
     <Section title="Token balances">
@@ -38,10 +37,10 @@ export function TokenBalances({ account }: { account: Address }) {
           />
         </Row>
       </dl>
-      {permit.data === false && (
+      {permit.authorized === false && (
         <>
-          <button disabled={grant.isPending} onClick={() => grant.mutate(permitContracts)}>
-            {grant.isPending ? "Confirm in your wallet…" : "Authorize decryption"}
+          <button disabled={permit.isGranting} onClick={permit.grant}>
+            {permit.isGranting ? "Confirm in your wallet…" : "Authorize decryption"}
           </button>
           <p className="muted">
             One free signature, no transaction. It lets this browser decrypt your balances, your
@@ -50,14 +49,14 @@ export function TokenBalances({ account }: { account: Address }) {
           </p>
         </>
       )}
-      {permit.data === true && <p className="muted">Decryption is authorized for this session.</p>}
-      <ErrorNote error={balances.error ?? permit.error ?? grant.error} />
-      {(balances.isError || permit.isError) && (
+      {permit.authorized === true && <p className="muted">Decryption is authorized for this session.</p>}
+      <ErrorNote error={balances.error ?? permit.error} />
+      {(balances.isError || (permit.error && permit.authorized === undefined)) && (
         <button
           className="secondary"
           onClick={() => {
             void balances.refetch();
-            void permit.refetch();
+            permit.recheck();
           }}
         >
           Try again

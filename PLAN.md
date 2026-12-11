@@ -88,10 +88,10 @@ _The app supports every step below, and the settlement steps of milestone 4. Ite
 
 ## 5. Access control and unauthorized decryption
 
-- [ ] Read `persistAllowed` on the ACL for wallet A, wallet B and an unrelated address
-- [ ] With wallet B, try to decrypt wallet A's share balance
-- [ ] Show the `NotEntitledError` and the on-chain ACL result side by side
-- [ ] Optional: send the request directly to the relayer, bypassing the SDK check
+- [x] Read `persistAllowed` on the ACL for wallet A, wallet B and an unrelated address
+- [x] With wallet B, try to decrypt wallet A's share balance
+- [x] Show the `NotEntitledError` and the on-chain ACL result side by side
+- [x] Optional: bypass the SDK check and confirm that the relayer refuses on its own
 
 **Outcome:** proof that access is controlled by the blockchain, not by the interface.
 

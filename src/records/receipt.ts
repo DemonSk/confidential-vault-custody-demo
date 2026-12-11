@@ -26,6 +26,17 @@ const RECORDED_CONTRACTS = new Set<string>([
   contracts.cShare,
 ]);
 
+/**
+ * Other vaults share these token contracts, so a token event counts only when this vault's batcher
+ * or the transaction's sender takes part in it.
+ */
+function concernsThisRun(event: RecordedEvent, sender: string): boolean {
+  if (!RECORDED_CONTRACTS.has(event.contract)) return false;
+  if (event.contract === contracts.depositBatcher) return true;
+  const values = Object.values(event.args);
+  return values.includes(contracts.depositBatcher) || values.includes(sender);
+}
+
 /** Turns a mined receipt into the recorded fields. */
 export function readReceipt(
   receipt: TransactionReceipt,
@@ -40,7 +51,7 @@ export function readReceipt(
         Object.entries(log.args).map(([key, value]) => [key, String(value)]),
       ),
     }))
-    .filter((event) => RECORDED_CONTRACTS.has(event.contract));
+    .filter((event) => concernsThisRun(event, getAddress(receipt.from)));
 
   const handles: RecordedHandle[] = [];
   for (const event of events) {

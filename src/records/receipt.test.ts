@@ -42,13 +42,24 @@ function receiptWith(status: "success" | "reverted") {
     }),
     data: "0x",
   };
+  // A different batcher redeeming the same cUSDC token.
+  const otherBatcher: Address = "0xF66Fc55060DF981449Fa746e8F58bD003370bE28";
+  const foreignToken = {
+    address: contracts.cUsdc.toLowerCase(),
+    topics: encodeEventTopics({
+      abi: recordedEventsAbi,
+      eventName: "UnwrapFinalized",
+      args: { receiver: otherBatcher, unwrapRequestId: handle },
+    }),
+    data: encodeAbiParameters([{ type: "bytes32" }, { type: "uint64" }], [handle, 999n]),
+  };
   return {
     status,
     from: account.toLowerCase(),
     to: contracts.cUsdc.toLowerCase(),
     blockNumber: 123n,
     gasUsed: 456n,
-    logs: status === "success" ? [foreign, transfer, joined] : [],
+    logs: status === "success" ? [foreign, foreignToken, transfer, joined] : [],
   } as unknown as TransactionReceipt;
 }
 

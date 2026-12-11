@@ -10,6 +10,7 @@ export function buildExport(record: DemoRecord, exportedAt = new Date()) {
     vault: { id: vault.id, contracts },
     transactions: record.transactions,
     batches: record.batches,
+    accessChecks: record.accessChecks,
     voluntarilyDisclosedDemoData: {
       notice:
         "These testnet values are encrypted on-chain. The wallet owner decrypted them and chose to publish them for this demo.",

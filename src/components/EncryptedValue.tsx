@@ -1,8 +1,9 @@
-import { useDecryptValues, useHasPermit } from "@zama-fhe/react-sdk";
+import { useDecryptValues } from "@zama-fhe/react-sdk";
 import { zeroHash, type Address, type Hex } from "viem";
-import { permitContracts, TOKEN_DECIMALS } from "../config/vault";
+import { TOKEN_DECIMALS } from "../config/vault";
 import { formatAmount, shorten } from "../lib/format";
 import { discloseValue, removeDisclosedValue, useRecord } from "../records/store";
+import { useDecryptionPermit } from "./DecryptionPermit";
 import { ErrorNote } from "./ui";
 
 /**
@@ -11,15 +12,15 @@ import { ErrorNote } from "./ui";
  * deposit. The handle may belong to another wallet, in which case the request is refused.
  */
 export function useDecryptedHandle(handle: Hex | undefined, contractAddress: Address) {
-  const permit = useHasPermit({ contractAddresses: permitContracts });
+  const authorized = useDecryptionPermit().authorized === true;
   const exists = handle !== undefined && handle !== zeroHash;
   const query = useDecryptValues(exists ? [{ encryptedValue: handle, contractAddress }] : [], {
-    enabled: exists && permit.data === true,
+    enabled: exists && authorized,
   });
   const value = exists ? query.data?.[handle] : undefined;
   return {
     exists,
-    authorized: permit.data === true,
+    authorized,
     value: typeof value === "bigint" ? value : undefined,
     error: query.error,
     isFetching: query.isFetching,

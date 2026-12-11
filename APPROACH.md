@@ -74,7 +74,7 @@ Only issues actually encountered are recorded here, with evidence.
 
 3. **The recommended gas budget is too low at our gas price.** The quickstart suggests 0.005 Sepolia ETH. At 1.5 gwei, wallet 2 spent 0.0063 on mint, approve, wrap and deposit. The deposit alone used 3.0 million gas (0.0045 ETH).
 
-_To be extended after the first settlement._
+4. **A granted permit does not update other components on the page.** `useGrantPermit` removes the cached `useHasPermit` result instead of refetching it. A second mounted `useHasPermit` keeps returning `false` until something re-renders it, so one section said "authorized" while another still asked for a signature. We check the permit once in a shared provider.
 
 ## AI assistance
 

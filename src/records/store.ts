@@ -2,6 +2,7 @@ import { useSyncExternalStore } from "react";
 import type { Address, Hex } from "viem";
 import { sepolia } from "viem/chains";
 import type {
+  AccessCheck,
   BatchRecord,
   DemoRecord,
   DisclosedValue,
@@ -13,7 +14,7 @@ import type {
 // signatures are never passed to this module.
 
 const STORAGE_KEY = "confidential-vault-demo:record";
-const EMPTY: DemoRecord = { version: 1, transactions: [], batches: [], disclosed: [] };
+const EMPTY: DemoRecord = { version: 1, transactions: [], batches: [], disclosed: [], accessChecks: [] };
 
 const listeners = new Set<() => void>();
 let state = load();
@@ -22,7 +23,8 @@ function load(): DemoRecord {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     const parsed = raw ? (JSON.parse(raw) as DemoRecord) : EMPTY;
-    return parsed.version === 1 ? parsed : EMPTY;
+    // Records saved before access checks existed have no such list.
+    return parsed.version === 1 && parsed !== EMPTY ? { ...EMPTY, ...parsed } : EMPTY;
   } catch {
     return EMPTY;
   }
@@ -113,6 +115,19 @@ export function saveBatch(batch: BatchRecord) {
     if (previous?.state === batch.state) return current;
     return { ...current, batches: [...current.batches.filter((item) => !same(item)), batch] };
   });
+}
+
+/** Keeps the latest check for each wallet and encrypted value. */
+export function saveAccessCheck(check: AccessCheck) {
+  update((current) => ({
+    ...current,
+    accessChecks: [
+      ...current.accessChecks.filter(
+        (item) => !(item.handle === check.handle && item.requester === check.requester),
+      ),
+      check,
+    ],
+  }));
 }
 
 export function discloseValue(value: DisclosedValue) {

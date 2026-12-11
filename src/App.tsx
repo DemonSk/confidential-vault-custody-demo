@@ -1,6 +1,8 @@
 import { sepolia } from "viem/chains";
 import { useConnection } from "wagmi";
+import { AccessTest } from "./components/AccessTest";
 import { BatchStatus } from "./components/BatchStatus";
+import { DecryptionPermitProvider } from "./components/DecryptionPermit";
 import { DepositForm } from "./components/DepositForm";
 import { TokenBalances } from "./components/TokenBalances";
 import { TokenFunding } from "./components/TokenFunding";
@@ -25,12 +27,13 @@ export function App() {
       <WalletSection />
       {status === "connected" && address && chainId === sepolia.id ? (
         // The key resets forms and pending state when the wallet switches account.
-        <div key={address} className="stack">
+        <DecryptionPermitProvider key={address}>
           <TokenBalances account={address} />
           <TokenFunding account={address} />
           <DepositForm account={address} />
           <BatchStatus account={address} />
-        </div>
+          <AccessTest account={address} />
+        </DecryptionPermitProvider>
       ) : (
         <Section title="Vault">
           <p className="muted">Connect a wallet on Sepolia to see balances and deposit.</p>
