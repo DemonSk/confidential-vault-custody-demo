@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { AccessCheck, DisclosedValue } from "../records/types";
-import { buildReplay, factsUpTo, findGaps, type ExportedRun } from "./replay";
+import { buildReplay, factsUpTo, findGaps, senderName, type ExportedRun } from "./replay";
 import json from "./run.json";
 
 const recorded = json as unknown as ExportedRun;
@@ -90,6 +90,45 @@ describe("buildReplay", () => {
       args: { receiver: "0x03", cleartextAmount: "1" },
     });
     expect(ledgerAt(run, "settle").total).toEqual(own);
+  });
+});
+
+describe("access", () => {
+  const replay = buildReplay(recorded);
+  const byId = Object.fromEntries(replay.steps.map((step) => [step.id, step]));
+  const deposit = byId.join!.transactions[0]!;
+
+  it("lists who may use each encrypted value, from the grants recorded on-chain", () => {
+    const holders = byId.join!.access!.holders;
+    expect(holders[0]).toMatchObject({
+      address: replay.customer,
+      canDecrypt: true,
+      grantedBy: "the batch contract",
+      grantedIn: { hash: deposit.hash },
+    });
+    expect(holders.slice(1).every((holder) => !holder.canDecrypt)).toBe(true);
+  });
+
+  it("shows the batch total as public, and the shares as the customer's alone", () => {
+    expect(byId.settle!.access!.holders).toContainEqual(
+      expect.objectContaining({ address: null, grantedBy: "the confidential USDC contract" }),
+    );
+    const readers = byId.deliver!.access!.holders.filter((holder) => holder.canDecrypt);
+    expect(readers.map((holder) => holder.address)).toEqual([replay.customer]);
+  });
+
+  it("names who sent each transaction", () => {
+    expect(senderName(replay, deposit)).toBe("the customer");
+    expect(senderName(replay, byId.deliver!.transactions[0]!)).toBe("Zama's settlement service");
+  });
+
+  it("leaves access out of a run recorded without grants", () => {
+    const run = structuredClone(completeRun());
+    for (const tx of run.transactions) delete tx.grants;
+    expect(buildReplay(run).steps.some((step) => step.access)).toBe(false);
+    expect(findGaps(run).gaps).toEqual([
+      "Keep the live page open until it has read the access grants",
+    ]);
   });
 });
 

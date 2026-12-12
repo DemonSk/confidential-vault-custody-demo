@@ -28,6 +28,17 @@ export interface RecordedHandle {
   handle: Hex;
 }
 
+/**
+ * Access to an encrypted value, granted on-chain by the contract that produced it. A wallet that is
+ * granted access can decrypt the value. A contract can use it in further encrypted computation.
+ */
+export interface AccessGrant {
+  handle: Hex;
+  grantedBy: Address;
+  /** `null` when the value was made publicly decryptable. */
+  grantedTo: Address | null;
+}
+
 export interface TransactionRecord {
   hash: Hex;
   chainId: number;
@@ -45,6 +56,8 @@ export interface TransactionRecord {
   batchId: string | null;
   handles: RecordedHandle[];
   events: RecordedEvent[];
+  /** Access granted in this transaction. Absent in records made before grants were recorded. */
+  grants?: AccessGrant[];
   /** Browser encryption time for a deposit. */
   encryptionMs: number | null;
 }

@@ -6,7 +6,7 @@ import {
   type TransactionReceipt,
 } from "viem";
 import { describe, expect, it } from "vitest";
-import { recordedEventsAbi } from "../config/abis";
+import { aclEventsAbi, recordedEventsAbi } from "../config/abis";
 import { contracts } from "../config/vault";
 import { readReceipt } from "./receipt";
 
@@ -53,13 +53,38 @@ function receiptWith(status: "success" | "reverted") {
     }),
     data: encodeAbiParameters([{ type: "bytes32" }, { type: "uint64" }], [handle, 999n]),
   };
+  const foreignHandle = `0x${"cd".repeat(32)}` as Hex;
+  const allowed = (caller: Address, grantee: Address, value: Hex) => ({
+    address: contracts.acl.toLowerCase(),
+    topics: encodeEventTopics({
+      abi: aclEventsAbi,
+      eventName: "Allowed",
+      args: { caller, account: grantee },
+    }),
+    data: encodeAbiParameters([{ type: "bytes32" }], [value]),
+  });
+  const grants = [
+    allowed(contracts.depositBatcher, account, handle),
+    // Another vault's value, and a contract that is not part of this vault.
+    allowed(contracts.cUsdc, otherBatcher, foreignHandle),
+    allowed(otherBatcher, account, handle),
+    {
+      address: contracts.acl.toLowerCase(),
+      topics: encodeEventTopics({
+        abi: aclEventsAbi,
+        eventName: "AllowedForDecryption",
+        args: { caller: contracts.cUsdc },
+      }),
+      data: encodeAbiParameters([{ type: "bytes32[]" }], [[handle, foreignHandle]]),
+    },
+  ];
   return {
     status,
     from: account.toLowerCase(),
     to: contracts.cUsdc.toLowerCase(),
     blockNumber: 123n,
     gasUsed: 456n,
-    logs: status === "success" ? [foreign, foreignToken, transfer, joined] : [],
+    logs: status === "success" ? [foreign, foreignToken, transfer, joined, ...grants] : [],
   } as unknown as TransactionReceipt;
 }
 
@@ -80,6 +105,14 @@ describe("readReceipt", () => {
     });
     expect(record.events?.map((event) => event.name)).toEqual(["ConfidentialTransfer", "Joined"]);
     expect(() => JSON.stringify(record)).not.toThrow();
+  });
+
+  it("records the access this vault granted, and not other vaults' grants", () => {
+    const record = readReceipt(receiptWith("success"), { timestamp: 1n });
+    expect(record.grants).toEqual([
+      { handle, grantedBy: contracts.depositBatcher, grantedTo: account },
+      { handle, grantedBy: contracts.cUsdc, grantedTo: null },
+    ]);
   });
 
   it("keeps the known batch when a transaction reverts", () => {

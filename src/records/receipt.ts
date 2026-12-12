@@ -1,7 +1,7 @@
 import { getAddress, parseEventLogs, type Block, type Hex, type TransactionReceipt } from "viem";
-import { recordedEventsAbi } from "../config/abis";
+import { aclEventsAbi, recordedEventsAbi } from "../config/abis";
 import { contracts } from "../config/vault";
-import type { RecordedEvent, RecordedHandle, TransactionRecord } from "./types";
+import type { AccessGrant, RecordedEvent, RecordedHandle, TransactionRecord } from "./types";
 
 /** The event argument that holds a ciphertext handle. Other `bytes32` arguments are identifiers. */
 const HANDLE_ARGUMENT: Record<string, string> = {
@@ -59,6 +59,7 @@ export function readReceipt(
     if (handle) handles.push({ event: event.name, contract: event.contract, handle });
   }
 
+  const grants = readGrants(receipt, events, handles);
   const batchId = events.find((event) => event.contract === contracts.depositBatcher)?.args.batchId;
   return {
     status: receipt.status === "success" ? "confirmed" : "reverted",
@@ -70,6 +71,52 @@ export function readReceipt(
     gasUsed: receipt.gasUsed.toString(),
     handles,
     events,
+    grants,
     ...(batchId === undefined ? {} : { batchId }),
   };
+}
+
+const OWN_CONTRACTS = new Set<string>([contracts.cUsdc, contracts.depositBatcher, contracts.cShare]);
+
+/**
+ * Reads the ACL grants this vault's contracts made. A keeper transaction also carries other vaults'
+ * grants, so a grant is kept only when it concerns a value or an account of this run: a handle in
+ * the recorded events, the sender, an account named in those events, or one of this vault's
+ * contracts other than the granting one.
+ */
+function readGrants(
+  receipt: TransactionReceipt,
+  events: RecordedEvent[],
+  handles: RecordedHandle[],
+): AccessGrant[] {
+  const logs = parseEventLogs({
+    abi: aclEventsAbi,
+    logs: receipt.logs.filter((log) => getAddress(log.address) === contracts.acl),
+  });
+  const participants = new Set<string>([getAddress(receipt.from), ...OWN_CONTRACTS]);
+  for (const event of events) {
+    for (const value of Object.values(event.args)) {
+      if (/^0x[0-9a-fA-F]{40}$/.test(value)) participants.add(getAddress(value));
+    }
+  }
+
+  const all = logs.flatMap((log): AccessGrant[] => {
+    const grantedBy = getAddress(log.args.caller);
+    if (!OWN_CONTRACTS.has(grantedBy)) return [];
+    return log.eventName === "Allowed"
+      ? [{ handle: log.args.handle, grantedBy, grantedTo: getAddress(log.args.account) }]
+      : log.args.handlesList.map((handle) => ({ handle, grantedBy, grantedTo: null }));
+  });
+
+  const relevant = new Set<string>(handles.map((item) => item.handle));
+  for (const grant of all) {
+    if (grant.grantedTo !== null && grant.grantedTo !== grant.grantedBy) {
+      if (participants.has(grant.grantedTo)) relevant.add(grant.handle);
+    }
+  }
+  return all.filter(
+    (grant) =>
+      relevant.has(grant.handle) &&
+      (grant.grantedTo === null || participants.has(grant.grantedTo)),
+  );
 }

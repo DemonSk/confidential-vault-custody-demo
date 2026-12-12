@@ -42,3 +42,9 @@ export const recordedEventsAbi = parseAbi([
   "event BatchFinalized(uint256 indexed batchId, uint64 exchangeRate)",
   "event BatchCanceled(uint256 indexed batchId)",
 ]);
+
+/** Emitted by Zama's ACL when a contract grants access to an encrypted value. */
+export const aclEventsAbi = parseAbi([
+  "event Allowed(address indexed caller, address indexed account, bytes32 handle)",
+  "event AllowedForDecryption(address indexed caller, bytes32[] handlesList)",
+]);

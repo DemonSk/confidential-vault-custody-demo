@@ -41,6 +41,18 @@ With Zama confidential vaults, the customer encrypts the amount in the browser. 
 | 6. Receive confidential shares | Zama keeper | **No** |
 | 7. Decrypt shares | Customer | **No**, only the customer sees the value |
 
+## Who can decrypt what
+
+Each contract that produces an encrypted value grants access to it on Zama's access control list (ACL, `0xf0Ffdc93b7E186bC2f8CB3dAA75D86d1930A433D`). The ACL logs every grant as an `Allowed` or `AllowedForDecryption` event. The app records these events from each receipt, and the demo shows them step by step. In the test run:
+
+| Encrypted value | Access granted to | Granted by, in which transaction | How and when it is decrypted |
+| --- | --- | --- | --- |
+| Deposit amount | The customer, and the batch contract | Batch contract, in the deposit | The customer, at any time, with a free signature. Zama's network checks the ACL, then re-encrypts the value for the customer's browser |
+| Batch total | Anyone, plus the batch and cUSDC contracts | cUSDC contract, in the dispatch | Anyone, from dispatch onwards. The decrypted total and its proof are checked on-chain in the finalize transaction |
+| Shares received | The customer, plus the batch and share contracts | Share contract, in the claim | The customer, at any time, with a free signature |
+
+Contracts on the list can calculate with a value, but never see the amount. A wallet that is not on the list is refused, both by the SDK and, independently, by Zama's relayer.
+
 ## Confidentiality: guarantees and limits
 
 **Encrypted:** each customer's deposit amount, batch position, shares received, and confidential balances.

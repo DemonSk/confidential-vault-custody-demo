@@ -40,8 +40,10 @@ export function useReceiptSync() {
 
   useEffect(() => {
     if (!client) return;
-    for (const { hash, status } of transactions) {
-      if (status !== "submitted" || inFlight.current.has(hash)) continue;
+    for (const { hash, status, grants } of transactions) {
+      // Confirmed records saved before grants were recorded are read again once.
+      const outdated = status === "confirmed" && grants === undefined;
+      if ((status !== "submitted" && !outdated) || inFlight.current.has(hash)) continue;
       inFlight.current.add(hash);
       syncTransaction(client, hash)
         .then(() => {

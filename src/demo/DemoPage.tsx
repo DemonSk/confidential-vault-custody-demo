@@ -3,7 +3,14 @@ import { formatTime } from "../lib/format";
 import type { TransactionType } from "../records/types";
 import { Ledger, Opened, Sealed } from "../ui/Ledger";
 import { AddressLink, TxLink } from "../ui/links";
-import { buildReplay, factsUpTo, type Cell, type ExportedRun } from "./replay";
+import {
+  buildReplay,
+  factsUpTo,
+  senderName,
+  type Cell,
+  type ExportedRun,
+  type ValueAccess,
+} from "./replay";
 // Replace this file with a new export from the live page to change the recording.
 import run from "./run.json";
 
@@ -39,6 +46,37 @@ function show(cell: Cell): ReactNode {
     case "missing":
       return <span className="quiet-text">Not in this recording</span>;
   }
+}
+
+function AccessList({ access }: { access: ValueAccess }) {
+  return (
+    <div className="access">
+      <h3>Who has access to {access.value}</h3>
+      <ul>
+        {access.holders.map((holder) => (
+          <li key={holder.address ?? "anyone"}>
+            <span className="who">
+              {holder.name}
+              {holder.address && (
+                <>
+                  {" "}
+                  <AddressLink address={holder.address} />
+                </>
+              )}
+            </span>
+            <span className={holder.canDecrypt ? "can decrypt" : "can"}>
+              {holder.canDecrypt ? "Can decrypt" : "Can only calculate"}
+            </span>
+            <span className="grant">
+              Granted by {holder.grantedBy} in{" "}
+              <TxLink hash={holder.grantedIn.hash}>{TRANSACTION_NAMES[holder.grantedIn.type]}</TxLink>
+            </span>
+          </li>
+        ))}
+      </ul>
+      <p>{access.how}</p>
+    </div>
+  );
 }
 
 /** The step is kept in the address, so a reload or a shared link opens the same one. */
@@ -109,6 +147,7 @@ export function DemoPage() {
             {step.title}
           </h2>
           <p>{step.text}</p>
+          {step.access && <AccessList access={step.access} />}
           {step.refusal && (
             <dl className="attempt">
               <div className="row">
@@ -135,6 +174,11 @@ export function DemoPage() {
                   <li key={tx.hash}>
                     <TxLink hash={tx.hash}>{TRANSACTION_NAMES[tx.type]}</TxLink>
                     {tx.blockTimestamp && <span>{formatTime(tx.blockTimestamp)}</span>}
+                    {tx.sender && (
+                      <span className="sender">
+                        Sent by {senderName(replay, tx)} <AddressLink address={tx.sender} />
+                      </span>
+                    )}
                   </li>
                 ))}
               </ul>

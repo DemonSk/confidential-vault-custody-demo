@@ -92,6 +92,7 @@ _The app supports every step below, and the settlement steps of milestone 4. Ite
 - [x] With wallet B, try to decrypt wallet A's share balance
 - [x] Show the `NotEntitledError` and the on-chain ACL result side by side
 - [x] Optional: bypass the SDK check and confirm that the relayer refuses on its own
+- [x] Record the ACL grants from each receipt and show who may decrypt each value in the demo
 
 **Outcome:** proof that access is controlled by the blockchain, not by the interface.
 

@@ -2,6 +2,7 @@ import type { Address, Hex } from "viem";
 import { formatAmount } from "../lib/format";
 import type {
   AccessCheck,
+  AccessGrant,
   BatchRecord,
   DisclosedValue,
   RecordedEvent,
@@ -15,7 +16,7 @@ import type {
 /** The part of an export the replay needs. `accessChecks` is absent in older exports. */
 export interface ExportedRun {
   exportedAt: string;
-  vault: { contracts: { depositBatcher: Address; cShare: Address } };
+  vault: { contracts: { cUsdc: Address; depositBatcher: Address; cShare: Address } };
   transactions: TransactionRecord[];
   batches: BatchRecord[];
   accessChecks?: AccessCheck[];
@@ -37,6 +38,24 @@ export interface Fact {
   owner: Cell;
 }
 
+/** One account that may use an encrypted value, and the on-chain grant that allowed it. */
+export interface Holder {
+  /** `null` for a value that anyone may decrypt. */
+  address: Address | null;
+  name: string;
+  /** Wallets decrypt with a signature. Contracts only calculate with the value. */
+  canDecrypt: boolean;
+  grantedBy: string;
+  grantedIn: TransactionRecord;
+}
+
+export interface ValueAccess {
+  value: string;
+  holders: Holder[];
+  /** How and when the value can be decrypted. */
+  how: string;
+}
+
 export interface ReplayStep {
   id: string;
   /** Short name for the step list. */
@@ -45,6 +64,8 @@ export interface ReplayStep {
   text: string;
   facts: Fact[];
   transactions: TransactionRecord[];
+  /** Who may use the encrypted value this step is about. Absent when the run has no grants. */
+  access?: ValueAccess;
   /** A request by another wallet that was refused. It happens off-chain, so it is no ledger fact. */
   refusal?: AccessCheck;
 }
@@ -55,6 +76,13 @@ export interface Replay {
   batchId: string;
   recordedAt: string;
   steps: ReplayStep[];
+}
+
+/** Who sent a transaction, in the words the demo uses. */
+export function senderName(replay: Replay, tx: TransactionRecord): string {
+  if (tx.sender === replay.customer) return "the customer";
+  if (tx.sender && replay.otherWallets.includes(tx.sender as Address)) return "the second depositor";
+  return tx.origin === "keeper" ? "Zama's settlement service" : "another wallet";
 }
 
 const DECIMALS = 6;
@@ -83,6 +111,8 @@ interface Parts {
   disclosedDeposit: DisclosedValue | undefined;
   disclosedShares: DisclosedValue | undefined;
   refusal: AccessCheck | undefined;
+  /** False for an export made before access grants were recorded. */
+  hasGrants: boolean;
 }
 
 function partsFor(run: ExportedRun, deposit: TransactionRecord): Parts {
@@ -122,6 +152,7 @@ function partsFor(run: ExportedRun, deposit: TransactionRecord): Parts {
     disclosedDeposit: disclosed.find((item) => item.handle === depositHandle),
     disclosedShares: disclosed.findLast((item) => item.contract === cShare),
     refusal,
+    hasGrants: ofBatch.every((tx) => tx.grants !== undefined),
   };
 }
 
@@ -141,6 +172,7 @@ function gapsOf(parts: Parts): string[] {
   need(parts.disclosedDeposit, "Disclose the deposit amount");
   need(parts.disclosedShares, "Disclose the vault shares");
   need(parts.refusal, "Let the second wallet try to decrypt these shares");
+  need(parts.hasGrants, "Keep the live page open until it has read the access grants");
   return gaps;
 }
 
@@ -172,7 +204,7 @@ export function buildReplay(run: ExportedRun): Replay {
   if (!best) throw new Error("The recorded run has no confirmed deposit.");
   const { deposit, parts } = best;
   const { customer, batchId, batch } = parts;
-  const { depositBatcher } = run.vault.contracts;
+  const { cUsdc, depositBatcher, cShare } = run.vault.contracts;
 
   const mint = parts.own("mint");
   const wrap = parts.own("wrap");
@@ -214,6 +246,58 @@ export function buildReplay(run: ExportedRun): Replay {
     owner: claim ? shares : MISSING,
   };
 
+  const names = new Map<string, string>([
+    [customer, "The customer"],
+    ...parts.otherWallets.map((address) => [address, "The second depositor"] as const),
+    [cUsdc, "The confidential USDC contract"],
+    [depositBatcher, "The batch contract"],
+    [cShare, "The vault share contract"],
+  ]);
+  const contractNames = new Set([cUsdc, depositBatcher, cShare] as string[]);
+  const confirmed = run.transactions.filter((tx) => tx.status === "confirmed");
+
+  /** Every grant recorded for a handle, one per account, wallets first. */
+  const accessTo = (handle: Hex | undefined, value: string, how: string): ValueAccess | undefined => {
+    if (!handle || !parts.hasGrants) return undefined;
+    const holders = new Map<string, Holder>();
+    for (const tx of confirmed) {
+      for (const grant of tx.grants ?? []) {
+        const key = grant.grantedTo ?? "anyone";
+        if (grant.handle !== handle || holders.has(key)) continue;
+        holders.set(key, holderOf(grant, tx));
+      }
+    }
+    const order = (holder: Holder) => (holder.address === null ? 1 : holder.canDecrypt ? 0 : 2);
+    return {
+      value,
+      holders: [...holders.values()].sort((a, b) => order(a) - order(b)),
+      how,
+    };
+  };
+  const holderOf = (grant: AccessGrant, tx: TransactionRecord): Holder => {
+    const name = (address: string) => names.get(address) ?? "Another account";
+    const grantedBy =
+      grant.grantedBy === grant.grantedTo ? "itself" : name(grant.grantedBy).replace("The ", "the ");
+    return grant.grantedTo === null
+      ? { address: null, name: "Anyone", canDecrypt: true, grantedBy, grantedIn: tx }
+      : {
+          address: grant.grantedTo,
+          name: name(grant.grantedTo),
+          canDecrypt: !contractNames.has(grant.grantedTo),
+          grantedBy,
+          grantedIn: tx,
+        };
+  };
+
+  const byCustomer = (it: string) =>
+    `The customer can decrypt ${it} at any time with a free signature. Zama's network checks this list on-chain, then re-encrypts the amount so that only the customer's browser can read it. The contracts calculate with ${it} but never see the amount.`;
+  const shareAccess = (how: string) => accessTo(parts.shareHandle, "the encrypted shares", how);
+  const totalHandle = event(
+    finalize,
+    "UnwrapFinalized",
+    (item) => item.args.receiver === depositBatcher,
+  )?.args.encryptedAmount as Hex | undefined;
+
   const steps: ReplayStep[] = [
     {
       id: "mint",
@@ -247,6 +331,7 @@ export function buildReplay(run: ExportedRun): Replay {
       title: "The encrypted deposit goes on-chain",
       text: "The transaction shows who deposited, when, and into which vault. Where the amount would be, it carries an encrypted reference.",
       facts: [depositFact(sealed(parts.depositHandle))],
+      access: accessTo(parts.depositHandle, "the encrypted deposit", byCustomer("it")),
       transactions: [deposit],
     },
     {
@@ -261,13 +346,18 @@ export function buildReplay(run: ExportedRun): Replay {
           : "Only one wallet was recorded in this batch, so the total can reveal its deposit."
       }`,
       facts: [{ id: "total", label: "Batch total", everyone: total, owner: total }],
+      access: accessTo(
+        totalHandle,
+        "the encrypted batch total",
+        "When the batch closed, the confidential USDC contract made the total public. Anyone could then ask Zama's network to decrypt it. The decrypted total came back with a proof, which the contract checked on-chain before investing it.",
+      ),
       transactions: list(dispatch, finalize),
     },
     {
       id: "deliver",
       name: "Deliver",
       title: "Vault shares arrive, still encrypted",
-      text: "Zama's settlement service sent each customer their vault shares. Everyone can see that shares arrived, but not how many.",
+      text: "Zama's settlement service sent each customer their vault shares. Everyone can see that shares arrived, but not how many. Anyone may send these settlement transactions, so settlement does not depend on Zama alone.",
       facts: [
         {
           id: "shares",
@@ -276,6 +366,7 @@ export function buildReplay(run: ExportedRun): Replay {
           owner: sealed(parts.shareHandle),
         },
       ],
+      access: shareAccess(byCustomer("them")),
       transactions: list(claim),
     },
     {
@@ -294,6 +385,9 @@ export function buildReplay(run: ExportedRun): Replay {
         ? "A second wallet signed a valid request for the same encrypted shares. The blockchain does not list it as allowed, so the request was refused. The rule lives on-chain, not in this website."
         : "A second wallet can request the same encrypted shares, but the blockchain does not list it as allowed. This recording does not include that attempt.",
       facts: [readShares],
+      access: shareAccess(
+        "Only wallets on this list can decrypt the shares. The second wallet is not on it, so Zama's network will not decrypt them for it, whatever this website does.",
+      ),
       refusal: parts.refusal,
       transactions: [],
     },

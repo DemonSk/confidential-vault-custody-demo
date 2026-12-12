@@ -10,6 +10,8 @@ export const contracts = {
   redeemBatcher: "0xd06F2a95A810F25745f9dCC1EBb8755877A81726",
   cShare: "0x9A4Ae4951A756B4742ba3a330911af6c1502eA70",
   erc4626Vault: "0x8c309e5F28CA7fAdE124ac2436F8d476bd6C6f74",
+  /** Zama's access control list: which account may use or decrypt each encrypted value. */
+  acl: "0xf0Ffdc93b7E186bC2f8CB3dAA75D86d1930A433D",
 } as const satisfies Record<string, Address>;
 
 export const vault = defineVault({
