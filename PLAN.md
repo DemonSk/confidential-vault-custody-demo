@@ -93,7 +93,7 @@ _The app supports every step below, and the settlement steps of milestone 4. Ite
 - [x] Show the `NotEntitledError` and the on-chain ACL result side by side
 - [x] Optional: bypass the SDK check and confirm that the relayer refuses on its own
 - [x] Record the ACL grants from each receipt and show who may decrypt each value in the demo
-- [x] Decrypt tab with a guide, an Etherscan `persistAllowed` check, and an optional transfer attempt that reverts on-chain
+- [x] Decrypt tab with a short intro, its own authorize button, and two collapsible proofs: an Etherscan `persistAllowed` check and an optional transfer attempt that reverts on-chain
 
 **Outcome:** proof that access is controlled by the blockchain, not by the interface.
 

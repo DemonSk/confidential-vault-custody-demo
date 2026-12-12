@@ -133,19 +133,12 @@ function AccessAttempt({
     },
   });
 
-  const answer = (value: boolean | undefined) =>
-    value === undefined ? "Checking…" : value ? "Allowed" : "Not allowed";
-
   return (
     <>
       <dl>
         <Row label="Shares on-chain">
           <Sealed handle={handle} />
         </Row>
-        <Row label="On-chain permission: owner">{answer(allowed.data?.[0])}</Row>
-        {owner !== account && (
-          <Row label="On-chain permission: connected wallet">{answer(allowed.data?.[1])}</Row>
-        )}
       </dl>
       <button
         className="quiet"
@@ -160,8 +153,7 @@ function AccessAttempt({
       </button>
       {authorized === false && (
         <p className="muted">
-          Click Authorize decryption in your position panel first, so the request carries a valid
-          signature.
+          Authorize decryption above first, so the request carries a valid signature.
         </p>
       )}
       {attempt.data && (

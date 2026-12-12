@@ -15,7 +15,14 @@ function PublicView({ handle }: { handle: Hex | undefined }) {
   return handle === zeroHash ? <>Nothing yet</> : <Sealed handle={handle} />;
 }
 
-export function PositionLedger({ account }: { account: Address }) {
+export function PositionLedger({
+  account,
+  authorizeHere = true,
+}: {
+  account: Address;
+  /** False where the page shows its own authorize button, so there is only one. */
+  authorizeHere?: boolean;
+}) {
   const balances = useBalances(account);
   const vaultCheck = useVaultCheck();
   const permit = useDecryptionPermit();
@@ -81,7 +88,7 @@ export function PositionLedger({ account }: { account: Address }) {
           },
         ]}
       />
-      {permit.authorized === false && (
+      {authorizeHere && permit.authorized === false && (
         <div className="unlock">
           <button
             // Prominent only once there is something to decrypt.

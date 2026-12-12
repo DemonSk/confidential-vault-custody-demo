@@ -1,4 +1,5 @@
 import { useMutation } from "@tanstack/react-query";
+import { useState } from "react";
 import { BaseError, ContractFunctionRevertedError, type Address, type Hex } from "viem";
 import { sepolia } from "viem/chains";
 import { usePublicClient, useWriteContract } from "wagmi";
@@ -32,6 +33,8 @@ export function TransferAttempt({
   const previous = transactions.findLast(
     (tx) => tx.type === "transferAttempt" && tx.sender === account && tx.attempt?.handle === handle,
   );
+
+  const [open, setOpen] = useState(previous !== undefined);
 
   const attempt = useMutation({
     mutationFn: async () => {
@@ -73,36 +76,43 @@ export function TransferAttempt({
   });
 
   return (
-    <div className="transfer-attempt">
-      <h4>Optional: try to move these shares on-chain</h4>
-      <p className="muted">
-        This is a transaction, not a decryption. The connected wallet asks the share contract to
-        transfer these shares to itself. Your wallet will warn that it is likely to fail: that is
-        the point. It costs a little Sepolia ETH.
-      </p>
-      <button
-        className="quiet"
-        disabled={attempt.isPending || previous?.status === "submitted"}
-        onClick={() => attempt.mutate()}
-      >
-        {attempt.isPending ? "Check your wallet…" : "Try to move these shares"}
-      </button>
-      {previous && (
-        <p role="status" className={previous.status === "reverted" ? "note good" : "note"}>
-          {previous.status === "submitted" && "Sent. Waiting for Sepolia to include it…"}
-          {previous.status === "reverted" && (
-            <>
-              <strong>Failed on-chain, as expected.</strong> Simulated before sending, the share
-              contract gave the reason <code>{previous.attempt?.expectedError}</code>.{" "}
-              <TxLink hash={previous.hash}>See the failed transaction on Etherscan</TxLink>
-            </>
-          )}
-          {previous.status === "confirmed" &&
-            "The transaction did not fail. Check it on Etherscan."}
-          {previous.status === "replaced" && "The wallet replaced this transaction."}
+    // Open from the start when this wallet already tried, so the result is not hidden.
+    <details
+      className="disclosure transfer-attempt"
+      open={open}
+      onToggle={(event) => setOpen(event.currentTarget.open)}
+    >
+      <summary>Optional: try to move these shares on-chain</summary>
+      <div className="disclosure-body">
+        <p className="muted">
+          This is a transaction, not a decryption. The connected wallet asks the share contract to
+          transfer these shares to itself. Your wallet will warn that it is likely to fail: that is
+          the point. It costs a little Sepolia ETH.
         </p>
-      )}
-      <ErrorNote error={attempt.error} />
-    </div>
+        <button
+          className="quiet"
+          disabled={attempt.isPending || previous?.status === "submitted"}
+          onClick={() => attempt.mutate()}
+        >
+          {attempt.isPending ? "Check your wallet…" : "Try to move these shares"}
+        </button>
+        {previous && (
+          <p role="status" className={previous.status === "reverted" ? "note good" : "note"}>
+            {previous.status === "submitted" && "Sent. Waiting for Sepolia to include it…"}
+            {previous.status === "reverted" && (
+              <>
+                <strong>Failed on-chain, as expected.</strong> Simulated before sending, the share
+                contract gave the reason <code>{previous.attempt?.expectedError}</code>.{" "}
+                <TxLink hash={previous.hash}>See the failed transaction on Etherscan</TxLink>
+              </>
+            )}
+            {previous.status === "confirmed" &&
+              "The transaction did not fail. Check it on Etherscan."}
+            {previous.status === "replaced" && "The wallet replaced this transaction."}
+          </p>
+        )}
+        <ErrorNote error={attempt.error} />
+      </div>
+    </details>
   );
 }

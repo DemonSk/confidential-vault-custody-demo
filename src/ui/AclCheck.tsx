@@ -35,8 +35,8 @@ export interface AclAccount {
 /** Shows how to read, on Etherscan, the same on-chain permission that decryption depends on. */
 export function AclCheck({ handle, accounts }: { handle: string; accounts: AclAccount[] }) {
   return (
-    <div className="acl-check">
-      <h3>Check the rule yourself on Etherscan</h3>
+    <details className="disclosure acl-check">
+      <summary>Check the permission on Etherscan</summary>
       <ol>
         <li>
           Open{" "}
@@ -70,6 +70,6 @@ export function AclCheck({ handle, accounts }: { handle: string; accounts: AclAc
           Decryption reads the same answer, and is refused when it is false.
         </li>
       </ol>
-    </div>
+    </details>
   );
 }

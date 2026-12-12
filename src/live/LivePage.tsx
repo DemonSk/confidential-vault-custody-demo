@@ -115,7 +115,7 @@ function Live() {
             ) : (
               <div className="live-layout">
                 <DecryptTab account={address} />
-                <PositionLedger account={address} />
+                <PositionLedger account={address} authorizeHere={false} />
               </div>
             )}
           </DecryptionPermitProvider>

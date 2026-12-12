@@ -120,22 +120,26 @@ form > p + label { margin-top: 0.5rem; }
 .tabs button { padding: 0.7rem 1.1rem; border: 0; border-bottom: 3px solid transparent; border-radius: 0; background: none; color: var(--ink-soft); font-weight: 560; white-space: nowrap; }
 .tabs button:hover:not(:disabled) { background: none; color: var(--ink); border-color: var(--line); }
 .tabs button[aria-selected="true"] { color: var(--ink); border-color: var(--ink); font-weight: 680; }
-.decrypt { display: grid; gap: 1.5rem; grid-template-columns: minmax(0, 1fr); }
-.decrypt > article { display: grid; gap: 0.75rem; grid-template-columns: minmax(0, 1fr); padding-top: 1.25rem; border-top: 1px solid var(--line); }
-.decrypt > article > button { justify-self: start; }
-.decrypt h3 { font-size: 1.1rem; }
+.decrypt-tab { display: grid; gap: 1.5rem; grid-template-columns: minmax(0, 1fr); }
+.decrypt-tab > article { display: grid; gap: 0.75rem; grid-template-columns: minmax(0, 1fr); padding-top: 1.25rem; border-top: 1px solid var(--line); }
+.decrypt-tab > article > button { justify-self: start; }
+.decrypt-tab h3 { font-size: 1.1rem; }
 .guide { display: grid; gap: 0.9rem; }
 .guide h2 { font-size: 1.5rem; font-weight: 620; font-stretch: 110%; line-height: 1.15; }
 .guide > p { max-width: 36rem; }
-.guide-steps { counter-reset: guide; display: grid; gap: 0.6rem; max-width: 40rem; }
-.guide-steps li { counter-increment: guide; display: grid; grid-template-columns: 1.9rem 1fr; gap: 0.75rem; }
-.guide-steps li::before { content: counter(guide); display: grid; place-items: center; width: 1.6rem; height: 1.6rem; border: 1px solid currentColor; border-radius: 50%; font-size: 0.85rem; font-weight: 600; }
-.acl-check, .transfer-attempt { display: grid; gap: 0.6rem; padding: 0.9rem 1rem; background: var(--tint); border-radius: 4px; }
-.acl-check h3, .transfer-attempt h4 { font-size: 1rem; margin: 0; }
+.disclosure { padding: 0.75rem 1rem; background: var(--tint); border-radius: 4px; }
+.disclosure > summary { display: flex; align-items: center; gap: 0.6rem; cursor: pointer; font-weight: 600; list-style: none; }
+.disclosure > summary::-webkit-details-marker { display: none; }
+.disclosure > summary::before { content: ""; width: 0.45rem; height: 0.45rem; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(-45deg); transition: transform 0.15s; }
+.disclosure[open] > summary::before { transform: rotate(45deg); }
+.disclosure > summary:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; border-radius: 2px; }
+.disclosure > summary + * { margin-top: 0.75rem; }
+.disclosure-body { display: grid; gap: 0.6rem; }
 .acl-check ol { list-style: decimal; padding-left: 1.25rem; display: grid; gap: 0.5rem; }
 .acl-check li { padding-left: 0.2rem; }
 .transfer-attempt { background: none; border: 1px dashed var(--ink-soft); }
-.transfer-attempt > button { justify-self: start; }
+.transfer-attempt .disclosure-body > button { justify-self: start; }
+@media (prefers-reduced-motion: reduce) { .disclosure > summary::before { transition: none; } }
 .copy-value { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.15rem 0.6rem; align-items: center; margin-top: 0.4rem; padding: 0.45rem 0.6rem; background: var(--paper); border-radius: 4px; }
 .copy-value .label { grid-column: 1 / -1; font-size: 0.8rem; color: var(--ink-soft); }
 .copy-value code { font-size: 0.82rem; overflow-wrap: anywhere; }
