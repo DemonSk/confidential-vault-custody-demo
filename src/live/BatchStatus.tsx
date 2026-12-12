@@ -10,49 +10,20 @@ import { formatTime } from "../lib/format";
 import { findSettlement, recordSettlement } from "../records/settlement";
 import { saveBatch, useRecord } from "../records/store";
 import type { DemoRecord } from "../records/types";
-import { EncryptedValue } from "./EncryptedValue";
-import { AddressLink, ErrorNote, Row, Section } from "./ui";
+import { AddressLink } from "../ui/links";
+import { claimOf, depositorsOf, depositsOf } from "./run";
+import { ErrorNote, Row } from "./ui";
 import { useBalances } from "./useBalances";
-import { useVaultCheck } from "./useVaultCheck";
-
-/** The wallets this app recorded as depositors of a batch, from their `Joined` events. */
-function depositorsOf(record: DemoRecord, batchId: string): Address[] {
-  const accounts = record.transactions
-    .filter((tx) => tx.type === "deposit" && tx.status === "confirmed" && tx.batchId === batchId)
-    .flatMap((tx) => (tx.sender ? [tx.sender] : []));
-  return [...new Set(accounts)];
-}
-
-function claimOf(record: DemoRecord, batchId: string, account: Address) {
-  return record.transactions.find(
-    (tx) =>
-      tx.status === "confirmed" &&
-      tx.batchId === batchId &&
-      tx.events.some((event) => event.name === "Claimed" && event.args.account === account),
-  );
-}
 
 export function BatchStatus({ account }: { account: Address }) {
   const record = useRecord();
   const open = useOpenBatches(vault, "deposit");
-  const joined = [
-    ...new Set(
-      record.transactions
-        .filter(
-          (tx) =>
-            tx.type === "deposit" &&
-            tx.status === "confirmed" &&
-            tx.sender === account &&
-            tx.batchId !== null,
-        )
-        .map((tx) => tx.batchId as string),
-    ),
-  ].reverse();
+  const joined = [...new Set(depositsOf(record, account).map((tx) => tx.batchId as string))];
   const openId = open.data?.[0]?.batchId.toString();
   const shown = joined.length > 0 ? joined : openId ? [openId] : [];
 
   return (
-    <Section title="Batch status">
+    <>
       {joined.length === 0 && (
         <p className="muted">
           This wallet has no recorded deposit yet. This is the batch a deposit would join now.
@@ -62,7 +33,7 @@ export function BatchStatus({ account }: { account: Address }) {
         <BatchCard key={batchId} batchId={batchId} account={account} />
       ))}
       <ErrorNote error={open.error} />
-    </Section>
+    </>
   );
 }
 
@@ -75,7 +46,6 @@ function BatchCard({ batchId, account }: { batchId: string; account: Address }) 
   };
   const batch = useBatch(ref, { account });
   const balances = useBalances(account);
-  const vaultCheck = useVaultCheck();
   const claim = useClaim();
   const depositors = depositorsOf(record, batchId);
   const claimRecord = claimOf(record, batchId, account);
@@ -108,18 +78,18 @@ function BatchCard({ batchId, account }: { batchId: string; account: Address }) 
 
   return (
     <article>
-      <h3>Batch #{batchId}</h3>
+      <h3>Batch {batchId}</h3>
       <dl>
-        <Row label="Status" kind="public">
+        <Row label="Status">
           {data ? describeState(data, claimRecord !== undefined) : "Loading…"}
         </Row>
         {data?.state === "finalized" && (
-          <Row label="Exchange rate" kind="public">
+          <Row label="Exchange rate">
             {formatUnits(data.exchangeRate.rate, data.exchangeRate.decimals)} shares per cUSDC
           </Row>
         )}
         {depositors.length > 0 && (
-          <Row label="Your wallets in this batch" kind="public">
+          <Row label="Your wallets in this batch">
             {depositors.map((depositor) => (
               <span key={depositor} className="spaced">
                 <AddressLink address={depositor} />
@@ -127,31 +97,9 @@ function BatchCard({ batchId, account }: { batchId: string; account: Address }) 
             ))}
           </Row>
         )}
-        {isDepositor && !claimRecord && (
-          <Row label="Your deposit" kind="confidential">
-            <EncryptedValue
-              account={account}
-              label={`Deposit in batch ${batchId}`}
-              handle={data?.deposit ?? undefined}
-              contractAddress={contracts.depositBatcher}
-              symbol="cUSDC"
-            />
-          </Row>
-        )}
-        {claimRecord && (
-          <Row label="Your vault shares" kind="confidential">
-            <EncryptedValue
-              account={account}
-              label="Confidential vault share balance"
-              handle={balances.data?.cShareHandle}
-              contractAddress={contracts.cShare}
-              symbol={vaultCheck.data?.shareSymbol ?? "shares"}
-            />
-          </Row>
-        )}
       </dl>
       {depositors.length === 1 && data?.state === "pending" && (
-        <p className="warning">
+        <p className="note warn">
           Only one recorded wallet is in this batch. If nobody else joins, the public batch total
           reveals your deposit. Deposit a different amount from your second wallet before it
           settles.
@@ -159,7 +107,7 @@ function BatchCard({ batchId, account }: { batchId: string; account: Address }) 
       )}
       <div className="actions">
         <button
-          className="secondary"
+          className="quiet"
           disabled={batch.isFetching || settlement.isFetching}
           onClick={() => {
             void batch.refetch();

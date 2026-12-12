@@ -8,19 +8,11 @@ import { contracts, MAX_MINT_TOKENS, TOKEN_DECIMALS } from "../config/vault";
 import { parseAmount } from "../lib/format";
 import { resetSdkActivity } from "../records/sdkEvents";
 import { addTransaction, useRecord } from "../records/store";
-import { ErrorNote, Section, Tag, TxLink } from "./ui";
+import { TxLink } from "../ui/links";
+import { ErrorNote } from "./ui";
 import { useBalances } from "./useBalances";
 
-export function TokenFunding({ account }: { account: Address }) {
-  return (
-    <Section title="Test token funding">
-      <MintForm account={account} />
-      <WrapForm account={account} />
-    </Section>
-  );
-}
-
-function MintForm({ account }: { account: Address }) {
+export function MintForm({ account }: { account: Address }) {
   const [input, setInput] = useState("1000");
   const write = useWriteContract();
   const { transactions } = useRecord();
@@ -56,9 +48,11 @@ function MintForm({ account }: { account: Address }) {
 
   return (
     <form onSubmit={submit}>
-      <label htmlFor="mint">
-        1. Mint test USDC <Tag kind="public" />
-      </label>
+      <p>
+        USDC on Sepolia is a test token that anyone can mint. This transaction and its amount are
+        public, like any normal token transfer.
+      </p>
+      <label htmlFor="mint">Amount in USDC</label>
       <div className="field">
         <input
           id="mint"
@@ -89,7 +83,7 @@ const WRAP_STEPS: Record<WrapStep, string> = {
   "confirm-wrap": "Wrap sent. Waiting for confirmation…",
 };
 
-function WrapForm({ account }: { account: Address }) {
+export function WrapForm({ account }: { account: Address }) {
   const [input, setInput] = useState("100");
   const [step, setStep] = useState<WrapStep>("approve");
   const balances = useBalances(account);
@@ -119,9 +113,11 @@ function WrapForm({ account }: { account: Address }) {
 
   return (
     <form onSubmit={submit}>
-      <label htmlFor="wrap">
-        2. Wrap into confidential USDC <Tag kind="public" />
-      </label>
+      <p>
+        Wrapping swaps public USDC for cUSDC, whose balances are encrypted. The wrapped amount is
+        still public, so wrap more than you plan to deposit.
+      </p>
+      <label htmlFor="wrap">Amount in USDC</label>
       <div className="field">
         <input
           id="wrap"
@@ -138,7 +134,7 @@ function WrapForm({ account }: { account: Address }) {
       ) : (
         <p className="muted">
           {reason ??
-            "Two transactions. The wrapped amount is public, so wrap more than you plan to deposit."}
+            "Your wallet asks twice: once to approve the amount, once to wrap it."}
         </p>
       )}
       {shield.data && (

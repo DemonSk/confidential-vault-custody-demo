@@ -1,8 +1,9 @@
 import { useDecryptValues } from "@zama-fhe/react-sdk";
 import { zeroHash, type Address, type Hex } from "viem";
 import { TOKEN_DECIMALS } from "../config/vault";
-import { formatAmount, shorten } from "../lib/format";
+import { formatAmount } from "../lib/format";
 import { discloseValue, removeDisclosedValue, useRecord } from "../records/store";
+import { Opened } from "../ui/Ledger";
 import { useDecryptionPermit } from "./DecryptionPermit";
 import { ErrorNote } from "./ui";
 
@@ -49,27 +50,24 @@ export function EncryptedValue({
   const { disclosed } = useRecord();
 
   if (handle === undefined) return <>Loading…</>;
-  if (!exists) return <>None yet</>;
+  if (!exists) return <>Nothing yet</>;
 
   const isDisclosed = disclosed.some((item) => item.handle === handle && item.account === account);
   return (
     <div className="encrypted-value">
       {value !== undefined ? (
-        <strong>
+        <Opened>
           {formatAmount(value, TOKEN_DECIMALS)} {symbol}
-        </strong>
+        </Opened>
       ) : isFetching ? (
         <span>Decrypting…</span>
       ) : (
-        <span>{authorized ? "Encrypted" : "Encrypted. Authorize decryption to view"}</span>
+        <span>{authorized ? "Encrypted" : "Needs your authorization"}</span>
       )}
-      <small className="muted" title={handle}>
-        On-chain: {shorten(handle)}
-      </small>
       {value !== undefined &&
         (isDisclosed ? (
           <button className="link" onClick={() => removeDisclosedValue(handle, account)}>
-            Remove from demo record
+            Disclosed. Undo
           </button>
         ) : (
           <button
@@ -87,7 +85,7 @@ export function EncryptedValue({
               })
             }
           >
-            Disclose in demo record
+            Disclose for the demo
           </button>
         ))}
       {error && !isFetching && (

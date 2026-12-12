@@ -1,0 +1,109 @@
+import { describe, expect, it } from "vitest";
+import type { AccessCheck, DisclosedValue } from "../records/types";
+import { buildReplay, factsUpTo, findGaps, type ExportedRun } from "./replay";
+import json from "./run.json";
+
+const recorded = json as unknown as ExportedRun;
+
+/** The recording plus the disclosures and the refused request that a complete run contains. */
+function completeRun(): ExportedRun {
+  const { customer } = buildReplay(recorded);
+  const deposit = recorded.transactions.find(
+    (tx) => tx.type === "deposit" && tx.sender === customer,
+  )!;
+  const { cShare, depositBatcher } = recorded.vault.contracts;
+  const shared = { account: customer, decimals: 6, symbol: "x", label: "x", disclosedAt: "" };
+  const values: DisclosedValue[] = [
+    {
+      ...shared,
+      contract: depositBatcher,
+      handle: deposit.handles.find((item) => item.event === "Joined")!.handle,
+      value: "5000000",
+    },
+    { ...shared, contract: cShare, handle: "0x01", value: "6000000" },
+  ];
+  const refusal: AccessCheck = {
+    owner: customer,
+    requester: "0x02",
+    contract: cShare,
+    handle: "0x01",
+    ownerAllowed: true,
+    requesterAllowed: false,
+    outcome: "refused",
+    errorCode: "NOT_ENTITLED",
+    checkedAt: "",
+  };
+  return {
+    ...recorded,
+    voluntarilyDisclosedDemoData: { values },
+    accessChecks: [refusal],
+  };
+}
+
+const ledgerAt = (run: ExportedRun, stepId: string) => {
+  const replay = buildReplay(run);
+  const index = replay.steps.findIndex((step) => step.id === stepId);
+  return Object.fromEntries(factsUpTo(replay, index).map((fact) => [fact.id, fact]));
+};
+
+describe("the bundled recording", () => {
+  it("contains a deposit, its settlement and a public batch total", () => {
+    const replay = buildReplay(recorded);
+    const byId = Object.fromEntries(replay.steps.map((step) => [step.id, step]));
+    expect(byId.join!.transactions).toHaveLength(1);
+    expect(byId.settle!.transactions).toHaveLength(2);
+    expect(byId.deliver!.transactions).toHaveLength(1);
+    expect(byId.settle!.facts[0]!.everyone.kind).toBe("plain");
+  });
+
+  it("holds no key or signature material", () => {
+    expect(JSON.stringify(json)).not.toMatch(/private.?key|mnemonic|signature|keypair/i);
+  });
+});
+
+describe("buildReplay", () => {
+  it("never shows an undisclosed amount", () => {
+    const ledger = ledgerAt({ ...recorded, voluntarilyDisclosedDemoData: { values: [] } }, "read");
+    expect(ledger.deposit!.owner).toEqual({ kind: "undisclosed" });
+    expect(ledger.shares!.owner).toEqual({ kind: "undisclosed" });
+  });
+
+  it("shows disclosed amounts to the owner only", () => {
+    const ledger = ledgerAt(completeRun(), "read");
+    expect(ledger.deposit).toMatchObject({
+      everyone: { kind: "sealed" },
+      owner: { kind: "opened", text: "5 cUSDC" },
+    });
+    expect(ledger.shares).toMatchObject({
+      everyone: { kind: "sealed" },
+      owner: { kind: "opened", text: "6 shares" },
+    });
+  });
+
+  it("takes the batch total from this vault, not another one in the same transaction", () => {
+    const run = structuredClone(recorded);
+    const finalize = run.transactions.find((tx) => tx.type === "finalize")!;
+    const own = ledgerAt(run, "settle").total;
+    finalize.events.unshift({
+      contract: run.vault.contracts.cShare,
+      name: "UnwrapFinalized",
+      args: { receiver: "0x03", cleartextAmount: "1" },
+    });
+    expect(ledgerAt(run, "settle").total).toEqual(own);
+  });
+});
+
+describe("findGaps", () => {
+  it("reports nothing for a complete run", () => {
+    expect(findGaps(completeRun()).gaps).toEqual([]);
+  });
+
+  it("names what is missing", () => {
+    const run = { ...completeRun(), accessChecks: [] };
+    expect(findGaps(run).gaps).toEqual(["Let the second wallet try to decrypt these shares"]);
+    expect(findGaps({ ...run, transactions: [] })).toEqual({
+      customer: null,
+      gaps: ["Make a confidential deposit"],
+    });
+  });
+});

@@ -8,7 +8,7 @@ import {
   useDisconnect,
   useSwitchChain,
 } from "wagmi";
-import { ErrorNote, Row, Section, Tag } from "./ui";
+import { ErrorNote, Row } from "./ui";
 
 export function WalletSection() {
   const { address, chainId, status } = useConnection();
@@ -23,16 +23,12 @@ export function WalletSection() {
   const choices = announced.length > 0 ? announced : connectors;
 
   if (status === "reconnecting") {
-    return (
-      <Section title="Wallet connection">
-        <p>Reconnecting…</p>
-      </Section>
-    );
+    return <p>Reconnecting…</p>;
   }
 
   if (!address) {
     return (
-      <Section title="Wallet connection">
+      <>
         <div className="actions">
           {choices.map((connector) => (
             <button
@@ -49,20 +45,20 @@ export function WalletSection() {
           seed phrase.
         </p>
         <ErrorNote error={connect.error} />
-      </Section>
+      </>
     );
   }
 
   return (
-    <Section title="Wallet connection">
+    <>
       <dl>
-        <Row label="Address" kind="public">
+        <Row label="Address">
           <code className="break">{address}</code>
         </Row>
         <Row label="Network">
           {chainId === sepolia.id ? "Sepolia" : `Wrong network (chain ${chainId})`}
         </Row>
-        <Row label="Sepolia ETH for gas" kind="public">
+        <Row label="Sepolia ETH for gas">
           {balance.data
             ? Number(formatEther(balance.data.value)).toFixed(5)
             : balance.isError
@@ -71,7 +67,7 @@ export function WalletSection() {
         </Row>
       </dl>
       {balance.data?.value === 0n && (
-        <p className="error">This wallet has no Sepolia ETH. Fund it from a faucet first.</p>
+        <p className="note bad">This wallet has no Sepolia ETH. Fund it from a faucet first.</p>
       )}
       <div className="actions">
         {chainId !== sepolia.id && (
@@ -82,16 +78,15 @@ export function WalletSection() {
             Switch to Sepolia
           </button>
         )}
-        <button className="secondary" onClick={() => disconnect.mutate({})}>
+        <button className="quiet" onClick={() => disconnect.mutate({})}>
           Disconnect
         </button>
       </div>
       <p className="muted">
-        To use the second test wallet, switch account in your wallet extension. If the address does
-        not change here, connect that account to this site in the extension. <Tag kind="confidential" />{" "}
-        values of the previous account are cleared from memory.
+        To use your second test wallet, switch account in your wallet extension. If the address does
+        not change here, connect that account to this site in the extension first.
       </p>
       <ErrorNote error={switchChain.error} />
-    </Section>
+    </>
   );
 }

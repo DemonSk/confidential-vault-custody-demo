@@ -1,25 +1,31 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { ZamaProvider } from "@zama-fhe/react-sdk";
-import { StrictMode } from "react";
+import "@fontsource-variable/archivo/wdth.css";
+import { lazy, StrictMode, Suspense } from "react";
 import { createRoot } from "react-dom/client";
-import { WagmiProvider } from "wagmi";
-import { App } from "./App";
-import { wagmiConfig, zamaConfig } from "./config/web3";
+import { DemoPage } from "./demo/DemoPage";
+import { Shell } from "./ui/Shell";
 import "./styles.css";
 
-const queryClient = new QueryClient({ defaultOptions: { queries: { retry: 1 } } });
+// The live page brings the wallet libraries and the Zama SDK. The demo must not load them.
+const LivePage = lazy(() => import("./live/LivePage"));
+
+const isLive = window.location.pathname.replace(/\/+$/, "") === "/live";
+document.title = isLive
+  ? "Live confidential deposit | Halverd Custody"
+  : "Recorded confidential deposit | Halverd Custody";
 
 const root = document.getElementById("root");
 if (!root) throw new Error("Missing #root element");
 
 createRoot(root).render(
   <StrictMode>
-    <WagmiProvider config={wagmiConfig}>
-      <QueryClientProvider client={queryClient}>
-        <ZamaProvider config={zamaConfig}>
-          <App />
-        </ZamaProvider>
-      </QueryClientProvider>
-    </WagmiProvider>
+    <Shell page={isLive ? "live" : "demo"}>
+      {isLive ? (
+        <Suspense fallback={<p>Loading the live app…</p>}>
+          <LivePage />
+        </Suspense>
+      ) : (
+        <DemoPage />
+      )}
+    </Shell>
   </StrictMode>,
 );

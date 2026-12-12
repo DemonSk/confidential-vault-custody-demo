@@ -150,3 +150,8 @@ export function removeDisclosedValue(handle: Hex, account: Address) {
     ),
   }));
 }
+
+/** Starts an empty record. On-chain data is not affected. */
+export function clearRecord() {
+  update(() => ({ ...EMPTY }));
+}

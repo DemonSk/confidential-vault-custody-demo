@@ -7,10 +7,12 @@ import { sepolia } from "viem/chains";
 import { useReadContract, useReadContracts } from "wagmi";
 import { confidentialTokenAbi } from "../config/abis";
 import { contracts, TOKEN_DECIMALS } from "../config/vault";
-import { formatAmount, shorten } from "../lib/format";
+import { formatAmount } from "../lib/format";
 import { saveAccessCheck, useRecord } from "../records/store";
 import { useDecryptionPermit } from "./DecryptionPermit";
-import { AddressLink, ErrorNote, Row, Section } from "./ui";
+import { Sealed } from "../ui/Ledger";
+import { AddressLink } from "../ui/links";
+import { ErrorNote, Row } from "./ui";
 
 /** Lets the connected wallet try to decrypt the shares of every wallet that deposited here. */
 export function AccessTest({ account }: { account: Address }) {
@@ -24,16 +26,16 @@ export function AccessTest({ account }: { account: Address }) {
   ];
 
   return (
-    <Section title="Access control test">
-      <p className="muted">
-        Anyone can read the encrypted reference of any wallet's shares. Only a wallet with on-chain
-        permission can decrypt it. Every wallet below gets the same request.
+    <>
+      <p>
+        Anyone can look up the encrypted shares of any wallet. Only a wallet with on-chain
+        permission can decrypt them. Send the same request for each wallet and compare.
       </p>
       {owners.length === 0 && <p className="muted">Available after a deposit.</p>}
       {owners.map((owner) => (
         <ShareAccess key={owner} owner={owner} account={account} />
       ))}
-    </Section>
+    </>
   );
 }
 
@@ -123,20 +125,20 @@ function AccessAttempt({
   return (
     <>
       <dl>
-        <Row label="Encrypted reference" kind="public">
-          <code title={handle}>{shorten(handle)}</code>
+        <Row label="Shares on-chain">
+          <Sealed handle={handle} />
         </Row>
-        <Row label="On-chain permission: owner" kind="public">
+        <Row label="On-chain permission: owner">
           {answer(allowed.data?.[0])}
         </Row>
         {owner !== account && (
-          <Row label="On-chain permission: connected wallet" kind="public">
+          <Row label="On-chain permission: connected wallet">
             {answer(allowed.data?.[1])}
           </Row>
         )}
       </dl>
       <button
-        className="secondary"
+        className="quiet"
         disabled={attempt.isPending || !authorized || !allowed.data}
         onClick={() => attempt.mutate()}
       >
@@ -144,12 +146,12 @@ function AccessAttempt({
       </button>
       {authorized === false && (
         <p className="muted">
-          Click Authorize decryption under Token balances first, so the request carries a valid
+          Click Authorize decryption next to your position first, so the request carries a valid
           signature.
         </p>
       )}
       {attempt.data && (
-        <p role="status" className={attempt.data.refused ? "refused" : "granted"}>
+        <p role="status" className={attempt.data.refused ? "note bad" : "note good"}>
           {attempt.data.refused ? (
             <>
               <strong>Refused ({attempt.data.code}).</strong> The connected wallet signed a valid

@@ -7,7 +7,8 @@ import { formatTime, parseAmount } from "../lib/format";
 import { resetSdkActivity, useSdkActivity, type SdkActivity } from "../records/sdkEvents";
 import { useRecord } from "../records/store";
 import { useDecryptedHandle } from "./EncryptedValue";
-import { AddressLink, ErrorNote, Row, Section, Tag, TxLink } from "./ui";
+import { AddressLink, TxLink } from "../ui/links";
+import { ErrorNote, Row } from "./ui";
 import { useBalances } from "./useBalances";
 import { useVaultCheck } from "./useVaultCheck";
 
@@ -65,12 +66,16 @@ export function DepositForm({ account }: { account: Address }) {
   const joinHash = deposit.data?.txHashes.at(-1);
 
   return (
-    <Section title="Confidential vault deposit">
+    <>
+      <p>
+        Your browser encrypts the amount before it reaches the network. The vault collects encrypted
+        deposits into a batch and settles them together about once an hour.
+      </p>
       <dl>
-        <Row label="Vault" kind="public">
+        <Row label="Vault">
           {vaultCheck.data?.name ?? "Loading…"} <AddressLink address={contracts.erc4626Vault} />
         </Row>
-        <Row label="Deposit contract" kind="public">
+        <Row label="Deposit contract">
           <AddressLink address={contracts.depositBatcher} />
         </Row>
         <Row label="Accepts cUSDC">
@@ -80,16 +85,14 @@ export function DepositForm({ account }: { account: Address }) {
               : "No. Deposits are disabled"
             : "Checking…"}
         </Row>
-        <Row label="Open batch" kind="public">
+        <Row label="Open batch">
           {openBatch
-            ? `#${openBatch.batchId}, settles at the earliest ${formatTime(openBatch.dispatchableAt)}`
+            ? `${openBatch.batchId}, settles at the earliest ${formatTime(openBatch.dispatchableAt)}`
             : "Loading…"}
         </Row>
       </dl>
       <form onSubmit={submit}>
-        <label htmlFor="deposit">
-          Amount in cUSDC <Tag kind="confidential" />
-        </label>
+        <label htmlFor="deposit">Amount in cUSDC, encrypted before sending</label>
         <div className="field">
           <input
             id="deposit"
@@ -108,23 +111,23 @@ export function DepositForm({ account }: { account: Address }) {
         ) : (
           <p className="muted">
             {reason ??
-              "The amount is encrypted before it leaves your browser. No separate token approval is needed: the encrypted transfer itself authorizes the deposit."}
+              "One transaction. The encrypted transfer itself authorizes the deposit, so there is no separate approval."}
           </p>
         )}
       </form>
       {unconfirmed && !deposit.isPending && (
-        <p className="warning">
+        <p className="note warn">
           An earlier deposit from this wallet is still confirming:{" "}
           <TxLink hash={unconfirmed.hash} />. Wait for it before you deposit again.
         </p>
       )}
       {joined && joinHash && (
         <p role="status">
-          Deposit queued in batch #{joined.batchId.toString()}. It reaches the vault when the batch
+          Deposit queued in batch {joined.batchId.toString()}. It reaches the vault when the batch
           settles. <TxLink hash={joinHash}>View transaction</TxLink>
         </p>
       )}
       <ErrorNote error={deposit.error} />
-    </Section>
+    </>
   );
 }
