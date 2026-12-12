@@ -5,7 +5,6 @@ import {
   useConnect,
   useConnection,
   useConnectors,
-  useDisconnect,
   useSwitchChain,
 } from "wagmi";
 import { ErrorNote, Row } from "./ui";
@@ -14,7 +13,6 @@ export function WalletSection() {
   const { address, chainId, status } = useConnection();
   const connectors = useConnectors();
   const connect = useConnect();
-  const disconnect = useDisconnect();
   const switchChain = useSwitchChain();
   const balance = useBalance({ address, chainId: sepolia.id, query: { refetchInterval: 15_000 } });
 
@@ -78,13 +76,10 @@ export function WalletSection() {
             Switch to Sepolia
           </button>
         )}
-        <button className="quiet" onClick={() => disconnect.mutate({})}>
-          Disconnect
-        </button>
       </div>
       <p className="muted">
-        To use your second test wallet, switch account in your wallet extension. If the address does
-        not change here, connect that account to this site in the extension first.
+        To use your second test wallet, choose Switch account from the wallet button at the top
+        right.
       </p>
       <ErrorNote error={switchChain.error} />
     </>

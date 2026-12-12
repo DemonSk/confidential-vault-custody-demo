@@ -15,6 +15,7 @@ const TITLES: Record<TransactionType, string> = {
   finalize: "Batch settled",
   claim: "Shares delivered",
   quit: "Deposit withdrawn from the batch",
+  transferAttempt: "Attempt to move another wallet's shares",
   other: "Other",
 };
 

@@ -9,6 +9,8 @@ export type TransactionType =
   | "finalize"
   | "claim"
   | "quit"
+  /** Another wallet trying to move a customer's encrypted shares. It is expected to fail. */
+  | "transferAttempt"
   | "other";
 
 /** `replaced`: the wallet cancelled it or sent a different transaction with the same nonce. */
@@ -39,6 +41,13 @@ export interface AccessGrant {
   grantedTo: Address | null;
 }
 
+/** What a `transferAttempt` tried to move, and the error a simulation predicted before sending. */
+export interface TransferAttempt {
+  owner: Address;
+  handle: Hex;
+  expectedError: string;
+}
+
 export interface TransactionRecord {
   hash: Hex;
   chainId: number;
@@ -56,6 +65,7 @@ export interface TransactionRecord {
   batchId: string | null;
   handles: RecordedHandle[];
   events: RecordedEvent[];
+  attempt?: TransferAttempt;
   /** Access granted in this transaction. Absent in records made before grants were recorded. */
   grants?: AccessGrant[];
   /** Browser encryption time for a deposit. */

@@ -66,6 +66,8 @@ export interface ReplayStep {
   transactions: TransactionRecord[];
   /** Who may use the encrypted value this step is about. Absent when the run has no grants. */
   access?: ValueAccess;
+  /** The permission to look up on Etherscan, as read when the refused request was made. */
+  aclCheck?: { handle: Hex; accounts: { label: string; address: Address; allowed: boolean }[] };
   /** A request by another wallet that was refused. It happens off-chain, so it is no ledger fact. */
   refusal?: AccessCheck;
 }
@@ -111,6 +113,8 @@ interface Parts {
   disclosedDeposit: DisclosedValue | undefined;
   disclosedShares: DisclosedValue | undefined;
   refusal: AccessCheck | undefined;
+  /** Another wallet's on-chain attempt to move the customer's shares, which failed. */
+  transferAttempt: TransactionRecord | undefined;
   /** False for an export made before access grants were recorded. */
   hasGrants: boolean;
 }
@@ -152,6 +156,10 @@ function partsFor(run: ExportedRun, deposit: TransactionRecord): Parts {
     disclosedDeposit: disclosed.find((item) => item.handle === depositHandle),
     disclosedShares: disclosed.findLast((item) => item.contract === cShare),
     refusal,
+    transferAttempt: run.transactions.find(
+      (tx) =>
+        tx.type === "transferAttempt" && tx.status === "reverted" && tx.attempt?.owner === customer,
+    ),
     hasGrants: ofBatch.every((tx) => tx.grants !== undefined),
   };
 }
@@ -381,15 +389,32 @@ export function buildReplay(run: ExportedRun): Replay {
       id: "refuse",
       name: "Refuse",
       title: "Another wallet asks, and is refused",
-      text: parts.refusal
-        ? "A second wallet signed a valid request for the same encrypted shares. The blockchain does not list it as allowed, so the request was refused. The rule lives on-chain, not in this website."
-        : "A second wallet can request the same encrypted shares, but the blockchain does not list it as allowed. This recording does not include that attempt.",
+      text: `${
+        parts.refusal
+          ? "A second wallet signed a valid request for the same encrypted shares. The blockchain does not list it as allowed, so the request was refused. The rule lives on-chain, not in this website."
+          : "A second wallet can request the same encrypted shares, but the blockchain does not list it as allowed. This recording does not include that attempt."
+      }${
+        parts.transferAttempt
+          ? " The second wallet also tried to move the shares on-chain. The share contract rejected that transaction."
+          : ""
+      }`,
+      aclCheck: parts.refusal && {
+        handle: parts.refusal.handle,
+        accounts: [
+          { label: "The customer", address: customer, allowed: parts.refusal.ownerAllowed },
+          {
+            label: "The second wallet",
+            address: parts.refusal.requester,
+            allowed: parts.refusal.requesterAllowed,
+          },
+        ],
+      },
       facts: [readShares],
       access: shareAccess(
         "Only wallets on this list can decrypt the shares. The second wallet is not on it, so Zama's network will not decrypt them for it, whatever this website does.",
       ),
       refusal: parts.refusal,
-      transactions: [],
+      transactions: list(parts.transferAttempt),
     },
   ];
 

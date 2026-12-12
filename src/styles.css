@@ -41,6 +41,23 @@ a:hover { text-decoration-thickness: 2px; }
 .site-header nav a { padding-block: 1.1rem; text-decoration: none; border-bottom: 3px solid transparent; }
 .site-header nav a:hover { border-color: #7f9a9e; }
 .site-header nav a[aria-current] { border-color: #fff; font-weight: 600; }
+.header-end { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.75rem; }
+
+/* Wallet control in the header */
+.wallet { position: relative; }
+.wallet-button { background: transparent; border-color: #fff; color: #fff; padding: 0.4rem 0.9rem; font-variant-numeric: tabular-nums; }
+.wallet-button:hover:not(:disabled) { background: #16474f; }
+.wallet-button:disabled { background: transparent; border-color: #7f9a9e; color: #c9d6d7; }
+.wallet-button.warn { background: #fff; color: var(--bad); border-color: #fff; }
+.wallet-button.warn:hover:not(:disabled) { background: var(--bad-tint); }
+.wallet-menu { position: absolute; right: 0; top: calc(100% + 0.5rem); z-index: 10; display: grid; min-width: 17rem; padding: 0.4rem 0; border: 1px solid var(--ink); border-radius: 4px; background: var(--paper); color: var(--ink); box-shadow: 0 6px 18px rgb(12 50 56 / 0.18); }
+.wallet-menu :focus-visible { outline-color: var(--ink); outline-offset: -3px; }
+.wallet-menu > button, .wallet-menu > a { padding: 0.55rem 1rem; border: 0; border-radius: 0; background: none; color: inherit; font-weight: 500; text-align: left; text-decoration: none; }
+.wallet-menu > button:hover:not(:disabled), .wallet-menu > a:hover { background: var(--tint); }
+.wallet-summary { display: grid; gap: 0.2rem; padding: 0.4rem 1rem 0.7rem; margin-bottom: 0.3rem; border-bottom: 1px solid var(--line); font-size: 0.85rem; color: var(--ink-soft); }
+.wallet-summary code { font: inherit; font-stretch: 85%; color: var(--ink); overflow-wrap: anywhere; }
+.wallet-error { padding: 0.4rem 1rem; font-size: 0.85rem; color: var(--bad); max-width: 20rem; }
+.wallet > .wallet-error { position: absolute; right: 0; top: calc(100% + 0.5rem); background: var(--paper); border: 1px solid var(--bad); border-radius: 4px; z-index: 10; }
 main { flex: 1; padding-block: 2.25rem 4rem; }
 .site-footer { background: var(--tint); font-size: 0.9rem; padding-block: 1.75rem; }
 .site-footer .wrap { display: grid; gap: 1rem 3rem; grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); }
@@ -99,6 +116,31 @@ form > p + label { margin-top: 0.5rem; }
 }
 
 /* Live page */
+.tabs { display: flex; gap: 0.25rem; margin-bottom: 2rem; border-bottom: 1px solid var(--line); overflow-x: auto; }
+.tabs button { padding: 0.7rem 1.1rem; border: 0; border-bottom: 3px solid transparent; border-radius: 0; background: none; color: var(--ink-soft); font-weight: 560; white-space: nowrap; }
+.tabs button:hover:not(:disabled) { background: none; color: var(--ink); border-color: var(--line); }
+.tabs button[aria-selected="true"] { color: var(--ink); border-color: var(--ink); font-weight: 680; }
+.decrypt { display: grid; gap: 1.5rem; grid-template-columns: minmax(0, 1fr); }
+.decrypt > article { display: grid; gap: 0.75rem; grid-template-columns: minmax(0, 1fr); padding-top: 1.25rem; border-top: 1px solid var(--line); }
+.decrypt > article > button { justify-self: start; }
+.decrypt h3 { font-size: 1.1rem; }
+.guide { display: grid; gap: 0.9rem; }
+.guide h2 { font-size: 1.5rem; font-weight: 620; font-stretch: 110%; line-height: 1.15; }
+.guide > p { max-width: 36rem; }
+.guide-steps { counter-reset: guide; display: grid; gap: 0.6rem; max-width: 40rem; }
+.guide-steps li { counter-increment: guide; display: grid; grid-template-columns: 1.9rem 1fr; gap: 0.75rem; }
+.guide-steps li::before { content: counter(guide); display: grid; place-items: center; width: 1.6rem; height: 1.6rem; border: 1px solid currentColor; border-radius: 50%; font-size: 0.85rem; font-weight: 600; }
+.acl-check, .transfer-attempt { display: grid; gap: 0.6rem; padding: 0.9rem 1rem; background: var(--tint); border-radius: 4px; }
+.acl-check h3, .transfer-attempt h4 { font-size: 1rem; margin: 0; }
+.acl-check ol { list-style: decimal; padding-left: 1.25rem; display: grid; gap: 0.5rem; }
+.acl-check li { padding-left: 0.2rem; }
+.transfer-attempt { background: none; border: 1px dashed var(--ink-soft); }
+.transfer-attempt > button { justify-self: start; }
+.copy-value { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.15rem 0.6rem; align-items: center; margin-top: 0.4rem; padding: 0.45rem 0.6rem; background: var(--paper); border-radius: 4px; }
+.copy-value .label { grid-column: 1 / -1; font-size: 0.8rem; color: var(--ink-soft); }
+.copy-value code { font-size: 0.82rem; overflow-wrap: anywhere; }
+.copy-value .result { grid-column: 1 / -1; font-size: 0.85rem; font-weight: 600; }
+button.small { padding: 0.25rem 0.6rem; font-size: 0.85rem; }
 .live-layout { display: grid; gap: 2.5rem 3.5rem; align-items: start; }
 .steps > li { border-top: 1px solid var(--line); }
 .steps > li:last-child { border-bottom: 1px solid var(--line); }
@@ -151,6 +193,7 @@ form > p + label { margin-top: 0.5rem; }
 .evidence li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1rem; padding: 0.4rem 0; border-bottom: 1px solid var(--line); }
 .evidence span { color: var(--ink-soft); }
 .evidence .sender { flex-basis: 100%; font-size: 0.9rem; }
+.evidence .failed { color: var(--bad); font-weight: 600; }
 .access { width: 100%; }
 .access h3 { font-size: 1rem; }
 .access ul { border-top: 1px solid var(--line); }
@@ -173,6 +216,12 @@ form > p + label { margin-top: 0.5rem; }
   .site-header .wrap { padding-bottom: 0; }
   .wordmark { padding-block: 0.75rem 0; }
   .site-header nav a { padding-block: 0.7rem; }
+  /* The wallet shares the first row with the wordmark. The page links go below. */
+  .header-end { display: contents; }
+  .site-header .wrap { column-gap: 0.75rem; }
+  .site-header .wallet { order: 2; margin-top: 0.75rem; }
+  .wallet-button { padding: 0.35rem 0.7rem; font-size: 0.95rem; }
+  .site-header nav { order: 3; flex-basis: 100%; }
   .step-body { padding-left: 0; }
   .replay-steps .name { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
   .replay-steps ol { gap: 0.25rem; }

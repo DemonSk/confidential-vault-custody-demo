@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { formatTime } from "../lib/format";
 import type { TransactionType } from "../records/types";
 import { Ledger, Opened, Sealed } from "../ui/Ledger";
+import { AclCheck } from "../ui/AclCheck";
 import { AddressLink, TxLink } from "../ui/links";
 import {
   buildReplay,
@@ -30,6 +31,7 @@ const TRANSACTION_NAMES: Record<TransactionType, string> = {
   finalize: "Invest the batch total",
   claim: "Deliver the shares",
   quit: "Withdraw from the batch",
+  transferAttempt: "Try to move the customer's shares",
   other: "Transaction",
 };
 
@@ -166,6 +168,9 @@ export function DemoPage() {
               </div>
             </dl>
           )}
+          {step.aclCheck && (
+            <AclCheck handle={step.aclCheck.handle} accounts={step.aclCheck.accounts} />
+          )}
           {step.transactions.length > 0 ? (
             <div className="evidence">
               <h3>Check it on Etherscan</h3>
@@ -173,7 +178,11 @@ export function DemoPage() {
                 {step.transactions.map((tx) => (
                   <li key={tx.hash}>
                     <TxLink hash={tx.hash}>{TRANSACTION_NAMES[tx.type]}</TxLink>
-                    {tx.blockTimestamp && <span>{formatTime(tx.blockTimestamp)}</span>}
+                    {tx.status === "reverted" ? (
+                      <span className="failed">Failed on-chain</span>
+                    ) : (
+                      tx.blockTimestamp && <span>{formatTime(tx.blockTimestamp)}</span>
+                    )}
                     {tx.sender && (
                       <span className="sender">
                         Sent by {senderName(replay, tx)} <AddressLink address={tx.sender} />

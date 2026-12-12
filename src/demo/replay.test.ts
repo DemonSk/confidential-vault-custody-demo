@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { AccessCheck, DisclosedValue } from "../records/types";
+import type { AccessCheck, DisclosedValue, TransactionRecord } from "../records/types";
 import { buildReplay, factsUpTo, findGaps, senderName, type ExportedRun } from "./replay";
 import json from "./run.json";
 
@@ -129,6 +129,37 @@ describe("access", () => {
     expect(findGaps(run).gaps).toEqual([
       "Keep the live page open until it has read the access grants",
     ]);
+  });
+});
+
+describe("the refused wallet", () => {
+  it("links its failed on-chain attempt and the permission to check on Etherscan", () => {
+    const run = completeRun();
+    const { customer } = buildReplay(run);
+    const failed: TransactionRecord = {
+      ...run.transactions.find((tx) => tx.type === "mint")!,
+      hash: `0x${"12".repeat(32)}`,
+      type: "transferAttempt",
+      status: "reverted",
+      sender: "0x02",
+      attempt: {
+        owner: customer,
+        handle: "0x01",
+        expectedError: "ERC7984UnauthorizedUseOfEncryptedAmount",
+      },
+    };
+    const refuse = buildReplay({ ...run, transactions: [...run.transactions, failed] }).steps.at(
+      -1,
+    )!;
+    expect(refuse.transactions.map((tx) => tx.hash)).toEqual([failed.hash]);
+    expect(refuse.aclCheck).toEqual({
+      handle: "0x01",
+      accounts: [
+        { label: "The customer", address: customer, allowed: true },
+        { label: "The second wallet", address: "0x02", allowed: false },
+      ],
+    });
+    expect(findGaps({ ...run, transactions: [...run.transactions, failed] }).gaps).toEqual([]);
   });
 });
 

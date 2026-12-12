@@ -1,6 +1,15 @@
 import type { ReactNode } from "react";
 
-export function Shell({ page, children }: { page: "demo" | "live"; children: ReactNode }) {
+export function Shell({
+  page,
+  wallet,
+  children,
+}: {
+  page: "demo" | "live";
+  /** The wallet control, on the live page only. */
+  wallet?: ReactNode;
+  children: ReactNode;
+}) {
   return (
     <>
       <header className="site-header">
@@ -11,14 +20,17 @@ export function Shell({ page, children }: { page: "demo" | "live"; children: Rea
             </svg>
             Halverd Custody
           </a>
-          <nav aria-label="Pages">
-            <a href="/" aria-current={page === "demo" ? "page" : undefined}>
-              Recorded demo
-            </a>
-            <a href="/live" aria-current={page === "live" ? "page" : undefined}>
-              Live on Sepolia
-            </a>
-          </nav>
+          <div className="header-end">
+            <nav aria-label="Pages">
+              <a href="/" aria-current={page === "demo" ? "page" : undefined}>
+                Recorded demo
+              </a>
+              <a href="/live" aria-current={page === "live" ? "page" : undefined}>
+                Live on Sepolia
+              </a>
+            </nav>
+            {wallet}
+          </div>
         </div>
       </header>
       <main className="wrap">{children}</main>

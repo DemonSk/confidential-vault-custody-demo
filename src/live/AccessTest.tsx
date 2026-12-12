@@ -2,7 +2,8 @@ import { useMutation } from "@tanstack/react-query";
 import { useZamaSDK } from "@zama-fhe/react-sdk";
 import { NotEntitledError, persistAllowedContract } from "@zama-fhe/sdk";
 import { sepolia as sepoliaFhe } from "@zama-fhe/sdk/chains";
-import { zeroHash, type Address, type Hex } from "viem";
+import { useState } from "react";
+import { isAddress, getAddress, zeroHash, type Address, type Hex } from "viem";
 import { sepolia } from "viem/chains";
 import { useReadContract, useReadContracts } from "wagmi";
 import { confidentialTokenAbi } from "../config/abis";
@@ -10,28 +11,41 @@ import { contracts, TOKEN_DECIMALS } from "../config/vault";
 import { formatAmount } from "../lib/format";
 import { saveAccessCheck, useRecord } from "../records/store";
 import { useDecryptionPermit } from "./DecryptionPermit";
+import { AclCheck } from "../ui/AclCheck";
 import { Sealed } from "../ui/Ledger";
 import { AddressLink } from "../ui/links";
+import { TransferAttempt } from "./TransferAttempt";
 import { ErrorNote, Row } from "./ui";
 
 /** Lets the connected wallet try to decrypt the shares of every wallet that deposited here. */
 export function AccessTest({ account }: { account: Address }) {
   const { transactions } = useRecord();
+  const [input, setInput] = useState("");
+  const typed = isAddress(input.trim()) ? getAddress(input.trim()) : null;
   const owners = [
-    ...new Set(
-      transactions
+    ...new Set([
+      account,
+      ...transactions
         .filter((tx) => tx.type === "deposit" && tx.status === "confirmed")
         .flatMap((tx) => (tx.sender ? [tx.sender] : [])),
-    ),
+      ...(typed ? [typed] : []),
+    ]),
   ];
 
   return (
     <>
-      <p>
-        Anyone can look up the encrypted shares of any wallet. Only a wallet with on-chain
-        permission can decrypt them. Send the same request for each wallet and compare.
-      </p>
-      {owners.length === 0 && <p className="muted">Available after a deposit.</p>}
+      <label htmlFor="lookup">Check another wallet's shares</label>
+      <div className="field">
+        <input
+          id="lookup"
+          value={input}
+          onChange={(event) => setInput(event.target.value)}
+          placeholder="0x… wallet address"
+          spellCheck={false}
+          autoComplete="off"
+        />
+      </div>
+      {input.trim() !== "" && !typed && <p className="muted">That is not a valid address.</p>}
       {owners.map((owner) => (
         <ShareAccess key={owner} owner={owner} account={account} />
       ))}
@@ -128,13 +142,9 @@ function AccessAttempt({
         <Row label="Shares on-chain">
           <Sealed handle={handle} />
         </Row>
-        <Row label="On-chain permission: owner">
-          {answer(allowed.data?.[0])}
-        </Row>
+        <Row label="On-chain permission: owner">{answer(allowed.data?.[0])}</Row>
         {owner !== account && (
-          <Row label="On-chain permission: connected wallet">
-            {answer(allowed.data?.[1])}
-          </Row>
+          <Row label="On-chain permission: connected wallet">{answer(allowed.data?.[1])}</Row>
         )}
       </dl>
       <button
@@ -142,11 +152,15 @@ function AccessAttempt({
         disabled={attempt.isPending || !authorized || !allowed.data}
         onClick={() => attempt.mutate()}
       >
-        {attempt.isPending ? "Requesting…" : "Try to decrypt with the connected wallet"}
+        {attempt.isPending
+          ? "Requesting…"
+          : owner === account
+            ? "Decrypt my shares"
+            : "Try to decrypt with the connected wallet"}
       </button>
       {authorized === false && (
         <p className="muted">
-          Click Authorize decryption next to your position first, so the request carries a valid
+          Click Authorize decryption in your position panel first, so the request carries a valid
           signature.
         </p>
       )}
@@ -172,6 +186,30 @@ function AccessAttempt({
         </p>
       )}
       <ErrorNote error={allowed.error ?? attempt.error} />
+      {allowed.data && (
+        <AclCheck
+          handle={handle}
+          accounts={[
+            {
+              label: owner === account ? "This wallet, the owner" : "The owner",
+              address: owner,
+              allowed: allowed.data[0],
+            },
+            ...(owner === account
+              ? []
+              : [
+                  {
+                    label: "The connected wallet",
+                    address: account,
+                    allowed: allowed.data[1],
+                  },
+                ]),
+          ]}
+        />
+      )}
+      {owner !== account && allowed.data?.[1] === false && (
+        <TransferAttempt owner={owner} handle={handle} account={account} />
+      )}
     </>
   );
 }

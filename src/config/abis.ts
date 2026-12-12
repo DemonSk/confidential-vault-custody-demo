@@ -14,6 +14,9 @@ export const confidentialTokenAbi = parseAbi([
   "function decimals() view returns (uint8)",
   "function symbol() view returns (string)",
   "function rate() view returns (uint256)",
+  // Used only to show that a wallet without access cannot move someone else's shares.
+  "function confidentialTransfer(address to, bytes32 amount) returns (bytes32)",
+  "error ERC7984UnauthorizedUseOfEncryptedAmount(bytes32 amount, address user)",
 ]);
 
 export const batcherAbi = parseAbi([

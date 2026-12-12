@@ -18,14 +18,21 @@ if (!root) throw new Error("Missing #root element");
 
 createRoot(root).render(
   <StrictMode>
-    <Shell page={isLive ? "live" : "demo"}>
-      {isLive ? (
-        <Suspense fallback={<p>Loading the live app…</p>}>
-          <LivePage />
-        </Suspense>
-      ) : (
+    {isLive ? (
+      // The live page draws its own shell, so that the wallet button sits inside the wallet providers.
+      <Suspense
+        fallback={
+          <Shell page="live">
+            <p>Loading the live app…</p>
+          </Shell>
+        }
+      >
+        <LivePage />
+      </Suspense>
+    ) : (
+      <Shell page="demo">
         <DemoPage />
-      )}
-    </Shell>
+      </Shell>
+    )}
   </StrictMode>,
 );

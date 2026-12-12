@@ -76,6 +76,7 @@ export function addTransaction(input: {
   targetContract?: Address | null;
   batchId?: string | null;
   encryptionMs?: number | null;
+  attempt?: TransactionRecord["attempt"];
 }) {
   update((current) => {
     if (current.transactions.some((tx) => tx.hash === input.hash)) return current;
@@ -95,6 +96,7 @@ export function addTransaction(input: {
       handles: [],
       events: [],
       encryptionMs: input.encryptionMs ?? null,
+      ...(input.attempt ? { attempt: input.attempt } : {}),
     };
     return { ...current, transactions: [...current.transactions, record] };
   });

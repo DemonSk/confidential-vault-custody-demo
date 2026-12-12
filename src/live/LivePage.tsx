@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ZamaProvider } from "@zama-fhe/react-sdk";
+import { useEffect, useState } from "react";
 import { zeroHash, type Address } from "viem";
 import { sepolia } from "viem/chains";
 import { useConnection, WagmiProvider } from "wagmi";
@@ -7,9 +8,10 @@ import { wagmiConfig, zamaConfig } from "../config/web3";
 import { shorten } from "../lib/format";
 import { useRecord } from "../records/store";
 import { useReceiptSync } from "../records/useReceiptSync";
-import { AccessTest } from "./AccessTest";
+import { Shell } from "../ui/Shell";
 import { BatchStatus } from "./BatchStatus";
 import { DecryptionPermitProvider } from "./DecryptionPermit";
+import { DecryptTab } from "./DecryptTab";
 import { DepositForm } from "./DepositForm";
 import { PositionLedger } from "./PositionLedger";
 import { claimOf, depositsOf } from "./run";
@@ -17,9 +19,12 @@ import { Steps, type Step } from "./Steps";
 import { MintForm, WrapForm } from "./TokenFunding";
 import { TransactionHistory } from "./TransactionHistory";
 import { useBalances } from "./useBalances";
+import { WalletButton } from "./WalletButton";
 import { WalletSection } from "./WalletSection";
 
-const queryClient = new QueryClient({ defaultOptions: { queries: { retry: 1 } } });
+const queryClient = new QueryClient({
+  defaultOptions: { queries: { retry: 1 } },
+});
 
 const TITLES = {
   connect: "Connect a test wallet",
@@ -27,7 +32,7 @@ const TITLES = {
   wrap: "Wrap it into confidential USDC",
   deposit: "Deposit an encrypted amount",
   settle: "Wait for the batch to settle",
-  access: "Check who can read the shares",
+  access: "Decrypt your shares",
 } as const;
 
 export default function LivePage() {
@@ -35,17 +40,47 @@ export default function LivePage() {
     <WagmiProvider config={wagmiConfig}>
       <QueryClientProvider client={queryClient}>
         <ZamaProvider config={zamaConfig}>
-          <Live />
+          <Shell page="live" wallet={<WalletButton />}>
+            <Live />
+          </Shell>
         </ZamaProvider>
       </QueryClientProvider>
     </WagmiProvider>
   );
 }
 
+type Tab = "deposit" | "decrypt";
+const TABS: { id: Tab; label: string }[] = [
+  { id: "deposit", label: "Deposit" },
+  { id: "decrypt", label: "Decrypt and check access" },
+];
+
+/** The tab is kept in the address, so a reload or a shared link opens the same one. */
+function useTab() {
+  const read = (): Tab => (window.location.hash === "#decrypt" ? "decrypt" : "deposit");
+  const [tab, setTab] = useState(read);
+  useEffect(() => {
+    const onHashChange = () => setTab(read());
+    window.addEventListener("hashchange", onHashChange);
+    return () => window.removeEventListener("hashchange", onHashChange);
+  }, []);
+  const open = (next: Tab) => {
+    window.history.replaceState(
+      null,
+      "",
+      next === "decrypt" ? "#decrypt" : window.location.pathname,
+    );
+    setTab(next);
+    window.scrollTo({ top: 0 });
+  };
+  return [tab, open] as const;
+}
+
 function Live() {
   const { address, chainId, status } = useConnection();
   useReceiptSync();
   const ready = status === "connected" && address !== undefined && chainId === sepolia.id;
+  const [tab, openTab] = useTab();
 
   return (
     <>
@@ -56,30 +91,56 @@ function Live() {
           approve each one.
         </p>
       </div>
-      {ready ? (
-        // The key resets forms and pending state when the wallet switches account.
-        <DecryptionPermitProvider key={address}>
-          <ConnectedFlow account={address} />
-        </DecryptionPermitProvider>
-      ) : (
-        <div className="live-layout">
-          <Steps
-            currentId="connect"
-            steps={Object.entries(TITLES).map(([id, title]) => ({
-              id,
-              title,
-              done: false,
-              body: id === "connect" ? <WalletSection /> : undefined,
-            }))}
-          />
-        </div>
-      )}
+      <div className="tabs" role="tablist" aria-label="Sections">
+        {TABS.map((item) => (
+          <button
+            key={item.id}
+            id={`tab-${item.id}`}
+            type="button"
+            role="tab"
+            aria-selected={tab === item.id}
+            aria-controls="tab-panel"
+            onClick={() => openTab(item.id)}
+          >
+            {item.label}
+          </button>
+        ))}
+      </div>
+      <div id="tab-panel" role="tabpanel" aria-labelledby={`tab-${tab}`}>
+        {ready ? (
+          // The key resets forms, pending state and the decryption permit when the account changes.
+          <DecryptionPermitProvider key={address}>
+            {tab === "deposit" ? (
+              <ConnectedFlow account={address} openDecrypt={() => openTab("decrypt")} />
+            ) : (
+              <div className="live-layout">
+                <DecryptTab account={address} />
+                <PositionLedger account={address} />
+              </div>
+            )}
+          </DecryptionPermitProvider>
+        ) : tab === "decrypt" ? (
+          <DecryptTab account={undefined} />
+        ) : (
+          <div className="live-layout">
+            <Steps
+              currentId="connect"
+              steps={Object.entries(TITLES).map(([id, title]) => ({
+                id,
+                title,
+                done: false,
+                body: id === "connect" ? <WalletSection /> : undefined,
+              }))}
+            />
+          </div>
+        )}
+      </div>
       <TransactionHistory />
     </>
   );
 }
 
-function ConnectedFlow({ account }: { account: Address }) {
+function ConnectedFlow({ account, openDecrypt }: { account: Address; openDecrypt: () => void }) {
   const balances = useBalances(account).data;
   const record = useRecord();
   const deposit = depositsOf(record, account)[0];
@@ -101,7 +162,12 @@ function ConnectedFlow({ account }: { account: Address }) {
       done: wrapped || (balances !== undefined && balances.usdc > 0n),
       body: <MintForm account={account} />,
     },
-    { id: "wrap", title: TITLES.wrap, done: wrapped, body: <WrapForm account={account} /> },
+    {
+      id: "wrap",
+      title: TITLES.wrap,
+      done: wrapped,
+      body: <WrapForm account={account} />,
+    },
     {
       id: "deposit",
       title: TITLES.deposit,
@@ -114,7 +180,22 @@ function ConnectedFlow({ account }: { account: Address }) {
       done: delivered,
       body: <BatchStatus account={account} />,
     },
-    { id: "access", title: TITLES.access, done: false, body: <AccessTest account={account} /> },
+    {
+      id: "access",
+      title: TITLES.access,
+      done: false,
+      body: (
+        <>
+          <p>
+            Your shares have arrived, encrypted. Decrypt them, then switch wallets to see that no
+            one else can.
+          </p>
+          <div className="actions">
+            <button onClick={openDecrypt}>Open Decrypt and check access</button>
+          </div>
+        </>
+      ),
+    },
   ];
   // No step opens until the balances are known, so the page does not jump.
   const currentId = balances ? steps.find((step) => !step.done)?.id : undefined;

@@ -27,6 +27,11 @@ With Zama confidential vaults, the customer encrypts the amount in the browser. 
 
 **Live mode** requires a Sepolia wallet. The user mints test USDC, shields it into confidential cUSDC, submits an encrypted deposit, follows the batch to settlement, and decrypts the resulting shares. A second wallet then tries to decrypt the same value and is refused.
 
+Decryption sends no transaction, so a refusal never appears on Etherscan by itself. The Decrypt tab offers two on-chain proofs instead:
+
+- **The permission, read on Etherscan.** Decryption depends on the ACL's `persistAllowed(handle, account)`. Etherscan's Read as Proxy tab on the ACL returns `true` for the owner and `false` for the other wallet.
+- **A transfer attempt that fails on-chain.** The other wallet asks the share contract to transfer the owner's encrypted shares to itself. The contract reverts with `ERC7984UnauthorizedUseOfEncryptedAmount`. The app simulates the call first and sends it only if it fails with exactly that error, so no shares can move. This proves the same ACL rule, but for using a value, not decrypting it.
+
 **Demo mode** requires no wallet. It replays one completed Sepolia deposit from recorded data. Every on-chain step links to its real transaction. No data is simulated.
 
 ## Deposit lifecycle
@@ -113,7 +118,8 @@ npm run dev                  # http://localhost:5173
 | Page | Contents |
 | --- | --- |
 | `/` | Recorded demo. Needs no wallet and makes no blockchain, relayer or SDK requests |
-| `/live` | Live deposit on Sepolia with your own wallet |
+| `/live` | Live deposit on Sepolia with your own wallet. The wallet button at the top right connects, switches account and disconnects |
+| `/live#decrypt` | Decrypt your shares, try another wallet's shares and be refused, check the permission on Etherscan, and optionally send a transfer attempt that fails on-chain |
 
 | Command | Purpose |
 | --- | --- |
