@@ -101,12 +101,12 @@ _The app supports every step below, and the settlement steps of milestone 4. Ite
 
 ## 6. Institutional dashboard improvements
 
-- [ ] Apply Atlas Custody branding and a clear step-by-step layout
-- [ ] Mark every value as public, encrypted or decrypted
-- [ ] Never show an undecrypted value as `0`
-- [ ] Write clear messages for a rejected signature, wrong network and missing permission
-- [ ] Say "queued" after a deposit, not "deposited"
-- [ ] State that the app runs on a testnet and shows no yield
+- [x] Apply Halverd Custody branding and a clear step-by-step layout
+- [x] Mark every value as public, encrypted or decrypted
+- [x] Never show an undecrypted value as `0`
+- [x] Write clear messages for a rejected signature, wrong network and missing permission
+- [x] Say "queued" after a deposit, not "deposited"
+- [x] State that the app runs on a testnet and shows no yield
 
 **Outcome:** an interface a product manager can follow without narration.
 
@@ -116,7 +116,7 @@ _The app supports every step below, and the settlement steps of milestone 4. Ite
 
 ## 7. Recording actual transaction data
 
-- [ ] Add a way to clear the saved record, so the final run starts with an empty history
+- [x] Add a way to clear the saved record, so the final run starts with an empty history
 - [ ] Make the final run from scratch, preferably with two new test wallets, and export it
 - [ ] Fetch all seven transaction receipts by hash
 - [ ] Record hashes, blocks, timestamps, senders, handles, the batch total and the exchange rate
@@ -132,12 +132,12 @@ _The app supports every step below, and the settlement steps of milestone 4. Ite
 
 ## 8. Wallet-free demo mode
 
-- [ ] Build a step-by-step replay from one recorded file, using the rehearsal export until the final one exists
+- [x] Build a step-by-step replay from one recorded file, using the rehearsal export until the final one exists
 - [ ] Replace the rehearsal export with the final run
-- [ ] Link each on-chain step to its transaction
-- [ ] Explain encryption, access control, settlement and decryption in plain language
-- [ ] Label the data as recorded, with its date
-- [ ] Load the Zama SDK only in live mode
+- [x] Link each on-chain step to its transaction
+- [x] Explain encryption, access control, settlement and decryption in plain language
+- [x] Label the data as recorded, with its date
+- [x] Load the Zama SDK only in live mode
 
 **Outcome:** anyone can follow the deposit in a browser.
 
@@ -177,7 +177,7 @@ _The app supports every step below, and the settlement steps of milestone 4. Ite
 
 ## Presentation outline (8 minutes)
 
-Audience: Atlas Custody product managers, business stakeholders and engineers. Lead with the customer outcome, then explain the technology.
+Audience: Halverd Custody product managers, business stakeholders and engineers. Lead with the customer outcome, then explain the technology.
 
 | Time | Section | Key message |
 | --- | --- | --- |
@@ -188,7 +188,7 @@ Audience: Atlas Custody product managers, business stakeholders and engineers. L
 | 4:15–5:00 | 5. Batch settlement | Announce the recording cut. Show the public total and the private individual amounts |
 | 5:00–5:45 | 6. Authorized decryption | The customer signs once, without gas, and sees their shares |
 | 5:45–6:30 | 7. Unauthorized decryption | Another wallet requests the same value and is refused, matching the on-chain permission |
-| 6:30–8:00 | 8. Demo mode and business value | Anyone can review the real transactions. Close with limitations and next steps for Atlas |
+| 6:30–8:00 | 8. Demo mode and business value | Anyone can review the real transactions. Close with limitations and next steps for Halverd |
 
 **State openly:** addresses and timing are public, a batch with one depositor reveals its amount, and the testnet shows no yield.
 

@@ -1,11 +1,11 @@
-# Atlas Custody × Zama: Confidential Vault Integration
+# Halverd Custody × Zama: Confidential Vault Integration
 
 > **Hosted application:** _pending deployment_
 > **Presentation video:** _pending recording_
 
 A web application that lets an institutional custody customer deposit stablecoins into a yield vault on Ethereum Sepolia while keeping the individual deposit amount and position encrypted on-chain.
 
-**Status:** a minimal live mode runs locally, and a test run has taken two wallets' deposits through settlement in Sepolia batch 2212. The final recorded run, demo mode and deployment are pending. See [PLAN.md](PLAN.md).
+**Status:** a minimal live mode runs locally, and a test run has taken two wallets' deposits through settlement in Sepolia batch 2212. The demo page works and currently replays that test run. The final recorded run and deployment are pending. See [PLAN.md](PLAN.md).
 
 | Document | Contents |
 | --- | --- |
@@ -15,11 +15,11 @@ A web application that lets an institutional custody customer deposit stablecoin
 
 ## The partner
 
-**Atlas Custody** is a fictional institutional digital asset custody platform, inspired by Fireblocks. Its customers are funds, corporate treasuries and market makers. This project is not affiliated with Fireblocks and does not integrate with it.
+**Halverd Custody** is a fictional institutional digital asset custodian. Its customers are funds, corporate treasuries and market makers. The name was checked against existing companies and is used only for this demonstration.
 
 ## Problem and solution
 
-Atlas customers want to earn yield on idle stablecoins. On a public blockchain, a normal vault deposit publishes the customer's address, exact amount and resulting position to competitors and counterparties.
+Halverd customers want to earn yield on idle stablecoins. On a public blockchain, a normal vault deposit publishes the customer's address, exact amount and resulting position to competitors and counterparties.
 
 With Zama confidential vaults, the customer encrypts the amount in the browser. Deposits are pooled into a batch, and only the batch total is decrypted and sent to the vault. Each customer receives encrypted vault shares that only they can decrypt.
 
@@ -98,6 +98,11 @@ cp .env.example .env.local   # optional: set your own Sepolia RPC endpoint
 npm run dev                  # http://localhost:5173
 ```
 
+| Page | Contents |
+| --- | --- |
+| `/` | Recorded demo. Needs no wallet and makes no blockchain, relayer or SDK requests |
+| `/live` | Live deposit on Sepolia with your own wallet |
+
 | Command | Purpose |
 | --- | --- |
 | `npm run typecheck` | Type check |
@@ -112,6 +117,13 @@ npm run dev                  # http://localhost:5173
 Use test wallets that never held real funds. The application never asks for a private key. The SDK's decryption key and signed permits stay in memory, so a page reload asks for one new signature.
 
 **Transaction record.** The app saves each transaction's public data in the browser's local storage and exports it as JSON. Decrypted values are added only when the user chooses to disclose them, in a separate section marked as voluntarily disclosed.
+
+**Replacing the recorded demo.** The demo reads one file, `src/demo/run.json`, which is an unedited export from the live page. Under the transaction list, the live page shows what a recording still needs. When nothing is missing:
+
+```bash
+cp path/to/export.json src/demo/run.json
+npm test
+```
 
 ## Verified reference
 
