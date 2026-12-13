@@ -2,6 +2,7 @@ import "@fontsource-variable/archivo/wdth.css";
 import { lazy, StrictMode, Suspense } from "react";
 import { createRoot } from "react-dom/client";
 import { DemoPage } from "./demo/DemoPage";
+import { recording } from "./live/recording";
 import { Shell } from "./ui/Shell";
 import "./styles.css";
 
@@ -22,7 +23,7 @@ createRoot(root).render(
       // The live page draws its own shell, so that the wallet button sits inside the wallet providers.
       <Suspense
         fallback={
-          <Shell page="live">
+          <Shell page="live" nav={!recording}>
             <p>Loading the live app…</p>
           </Shell>
         }

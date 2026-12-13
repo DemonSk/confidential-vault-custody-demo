@@ -41,7 +41,7 @@ export default function LivePage() {
     <WagmiProvider config={wagmiConfig}>
       <QueryClientProvider client={queryClient}>
         <ZamaProvider config={zamaConfig}>
-          <Shell page="live" wallet={<WalletButton />}>
+          <Shell page="live" nav={!recording} wallet={<WalletButton />}>
             <Live />
           </Shell>
         </ZamaProvider>
