@@ -1,11 +1,11 @@
 # Halverd Custody × Zama: Confidential Vault Integration
 
-> **Hosted application:** _pending deployment_
+> **Hosted application:** https://halverd-custody-demo.pages.dev (recorded demo) · [/live](https://halverd-custody-demo.pages.dev/live) (live on Sepolia)
 > **Presentation video:** _pending recording_
 
 A web application that lets an institutional custody customer deposit stablecoins into a yield vault on Ethereum Sepolia while keeping the individual deposit amount and position encrypted on-chain.
 
-**Status:** a minimal live mode runs locally, and a test run has taken two wallets' deposits through settlement in Sepolia batch 2212. The demo page works and currently replays that test run. The final recorded run and deployment are pending. See [PLAN.md](PLAN.md).
+**Status:** deployed. The demo page replays the final run, recorded on 13 December 2026: two wallets' deposits settled together in Sepolia batch 2260. See [PLAN.md](PLAN.md).
 
 | Document | Contents |
 | --- | --- |
@@ -48,7 +48,7 @@ Decryption sends no transaction, so a refusal never appears on Etherscan by itse
 
 ## Who can decrypt what
 
-Each contract that produces an encrypted value grants access to it on Zama's access control list (ACL, `0xf0Ffdc93b7E186bC2f8CB3dAA75D86d1930A433D`). The ACL logs every grant as an `Allowed` or `AllowedForDecryption` event. The app records these events from each receipt, and the demo shows them step by step. In the test run:
+Each contract that produces an encrypted value grants access to it on Zama's access control list (ACL, `0xf0Ffdc93b7E186bC2f8CB3dAA75D86d1930A433D`). The ACL logs every grant as an `Allowed` or `AllowedForDecryption` event. The app records these events from each receipt, and the demo shows them step by step. In the recorded run:
 
 | Encrypted value | Access granted to | Granted by, in which transaction | How and when it is decrypted |
 | --- | --- | --- | --- |
@@ -120,7 +120,6 @@ npm run dev                  # http://localhost:5173
 | `/` | Recorded demo. Needs no wallet and makes no blockchain, relayer or SDK requests |
 | `/live` | Live deposit on Sepolia with your own wallet. The wallet button at the top right connects, switches account and disconnects |
 | `/live#decrypt` | Decrypt your shares, try another wallet's shares and be refused, check the permission on Etherscan, and optionally send a transfer attempt that fails on-chain |
-| `/live?record` | Recording mode for the person recording the demo run: amounts decrypted there are saved as voluntarily disclosed demo data, and the readiness check and Export JSON are shown. It lasts for the browser tab's session; `/live?record=off` ends it |
 
 | Command | Purpose |
 | --- | --- |
@@ -135,14 +134,9 @@ npm run dev                  # http://localhost:5173
 
 Use test wallets that never held real funds. The application never asks for a private key. The SDK's decryption key and signed permits stay in memory, so a page reload asks for one new signature.
 
-**Transaction record.** The app saves each transaction's public data in the browser's local storage and exports it as JSON. Decrypted values are saved only in recording mode (`/live?record`), which the person recording the demo opens on purpose: every amount the wallet decrypts there goes into a separate section marked as voluntarily disclosed. Visitors on `/live` never have amounts saved, and do not see the export tools.
+**Transaction record.** The live page saves each transaction's public data in the browser's local storage, so the history survives a reload. It never saves keys, signatures or decrypted amounts.
 
-**Replacing the recorded demo.** The demo reads one file, `src/demo/run.json`, which is an unedited export from the live page. Under the transaction list, the live page shows what a recording still needs. When nothing is missing:
-
-```bash
-cp path/to/export.json src/demo/run.json
-npm test
-```
+**The recorded demo.** The demo reads one file, `src/demo/run.json`. It is the unedited export of the final run, also kept as [`transactions/sepolia-vault-run-2026-12-13T18-13-34.json`](transactions/sepolia-vault-run-2026-12-13T18-13-34.json). It was made with a recording mode of the live page, which saved the amounts the wallets decrypted in a separate section marked as voluntarily disclosed, and exported the record as JSON. That mode was removed after the final run so that visitors never see it. It is in the git history up to commit `d8a2404`. A unit test checks that the file fills every step of the demo.
 
 ## Verified reference
 
@@ -159,14 +153,19 @@ npm test
 | ERC-4626 vault | [`0x8c309e5F28CA7fAdE124ac2436F8d476bd6C6f74`](https://eth-sepolia.blockscout.com/address/0x8c309e5F28CA7fAdE124ac2436F8d476bd6C6f74) |
 | ACL | [`0xf0Ffdc93b7E186bC2f8CB3dAA75D86d1930A433D`](https://eth-sepolia.blockscout.com/address/0xf0Ffdc93b7E186bC2f8CB3dAA75D86d1930A433D) |
 
-**Test run transactions** (2026-12-11, batch 2212). These are a rehearsal. The final run, made while recording the presentation, will replace them and supply the demo mode data. Wallet 1 was funded manually before the app existed. Every other wallet transaction was sent from the app.
+**Final run transactions** (13 December 2026, batch 2260). The customer is a new wallet; every one of its transactions was sent from the app. The second depositor is the first wallet from an earlier rehearsal (batch 2212, kept in [`transactions/`](transactions/)), and it deposited cUSDC it already held.
 
-| Step | Wallet 1 | Wallet 2 |
+| Step | Sent by | Transaction |
 | --- | --- | --- |
-| Mint | [`0x8a6c…6848`](https://sepolia.etherscan.io/tx/0x8a6ca4f88b3b11c5c33776e4ef0cccebce4817096160fc3f0a698b58b7e06848) | [`0x2443…c032`](https://sepolia.etherscan.io/tx/0x24432635bd8b5b1eaf40e67515feb56f2e783004ee2016891a379bfed652c032) |
-| Approve | [`0xc8b8…a2a4`](https://sepolia.etherscan.io/tx/0xc8b83535d074adf303c2803f37c9211cf225cc6e2b36358f7434c36b92dea2a4) | [`0xf589…9482`](https://sepolia.etherscan.io/tx/0xf58912c18cabfd9370f79bde92531c6e7964b2c3fbbd7f993099e2afcc319482) |
-| Shield (wrap) | [`0x055a…811c`](https://sepolia.etherscan.io/tx/0x055ad8d33f3e4ad507bbea134929e8fedc1f15cfd82bdf65242826ac9f10811c) | [`0x8e3d…c98e`](https://sepolia.etherscan.io/tx/0x8e3da61097187c7b9d2e0a981e2bd41445274213a8bdd9aa2d3ead89387ac98e) |
-| Join batch | [`0x8f91…d169`](https://sepolia.etherscan.io/tx/0x8f91b4c30d4ba35b9bf0e8cffba692373dd91cf4e167e1f0dd7ea676d8b1d169) | [`0x5b39…beda`](https://sepolia.etherscan.io/tx/0x5b39a0a1ae8bd119279ca9e48db46f1846066d64bfbf44d87def6bb6a876beda) |
-| Dispatch (both wallets) | [`0x1a6b…c001`](https://sepolia.etherscan.io/tx/0x1a6b649958624156dd15c3c893b3ae51f3e112f83c962790d34c0eb44ebcc001) | same |
-| Finalize (both wallets) | [`0xaf9a…8632`](https://sepolia.etherscan.io/tx/0xaf9a9fde04e8ade9b122b6c5e2af9b993e0cb4350db6276f1b1ec8827ea88632) | same |
-| Claim (both wallets) | [`0x8a19…588a`](https://sepolia.etherscan.io/tx/0x8a19c50911b34060b2ee2adfd240c845ed0f6feac645c411730667c38f9d588a) | same |
+| Mint 10,000 test USDC | Customer `0x4558…cc5a` | [`0x1bb1…60b4`](https://sepolia.etherscan.io/tx/0x1bb1b3df191041421eb9b420babd7b8a4f87ca55609eaacdddadaba61ece60b4) |
+| Approve the wrap | Customer | [`0xe0c4…1cdf`](https://sepolia.etherscan.io/tx/0xe0c4407199d805eab5f6db8042f865fbc5b5c82bf9a04f5c6788d95273fa1cdf) |
+| Wrap 5,000 USDC into cUSDC | Customer | [`0x7a00…fc48`](https://sepolia.etherscan.io/tx/0x7a00b5f9eda159da59cdaffac77e3459b1d727b762f8c3f984de8135d752fc48) |
+| Encrypted deposit into batch 2260 | Customer | [`0x5e2f…bd81`](https://sepolia.etherscan.io/tx/0x5e2fb066e07f1ffcaa30fde64c735000abb3efac1b68c9fda9a13424d2ffbd81) |
+| Encrypted deposit into batch 2260 | Second depositor `0x6BC9…07eA` | [`0xf339…24cb`](https://sepolia.etherscan.io/tx/0xf3399caa0c6baac60b0512ca856fd985ca9f2c4a6b9bc8bf56242632459f24cb) |
+| Close the batch (dispatch) | Zama's settlement service `0xA90b…78B7` | [`0x8c06…1a31`](https://sepolia.etherscan.io/tx/0x8c069f1fe431c2da7d3e959fe3ec2954a19f0aa1eac36a4d832505df02181a31) |
+| Invest the batch total, 12,500 USDC (finalize) | Zama's settlement service `0x974b…f828` | [`0x8f5e…43a1`](https://sepolia.etherscan.io/tx/0x8f5e545db9164e517082879b298e1b8644c225bfd1e739588056da65a94a43a1) |
+| Deliver both wallets' shares (claim) | Zama's settlement service `0xA90b…78B7` | [`0x63a8…7fbe`](https://sepolia.etherscan.io/tx/0x63a8eda4548ed33b1627d6b9b117cd7ca9947ee17f4e5b8cdb8b4995d77f7fbe) |
+
+The refusals are not transactions: each wallet asked Zama's network to decrypt the other's shares, and both requests were refused (`NOT_ENTITLED`). The export records them with the on-chain permissions read at the time.
+
+**Voluntarily disclosed demo data.** These amounts are encrypted on-chain. The wallet owners decrypted them and chose to publish them for this demo: the customer deposited 2,500 cUSDC and received 2,500 vault shares; the second depositor deposited 10,000 cUSDC.

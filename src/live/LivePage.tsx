@@ -14,7 +14,6 @@ import { DecryptionPermitProvider } from "./DecryptionPermit";
 import { DecryptTab } from "./DecryptTab";
 import { DepositForm } from "./DepositForm";
 import { PositionLedger } from "./PositionLedger";
-import { recording } from "./recording";
 import { claimOf, depositsOf } from "./run";
 import { Steps, type Step } from "./Steps";
 import { MintForm, WrapForm } from "./TokenFunding";
@@ -41,7 +40,7 @@ export default function LivePage() {
     <WagmiProvider config={wagmiConfig}>
       <QueryClientProvider client={queryClient}>
         <ZamaProvider config={zamaConfig}>
-          <Shell page="live" nav={!recording} wallet={<WalletButton />}>
+          <Shell page="live" wallet={<WalletButton />}>
             <Live />
           </Shell>
         </ZamaProvider>

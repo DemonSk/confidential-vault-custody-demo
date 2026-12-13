@@ -56,6 +56,10 @@ describe("the bundled recording", () => {
     expect(byId.settle!.facts[0]!.everyone.kind).toBe("plain");
   });
 
+  it("is complete, so every step of the demo is filled from recorded data", () => {
+    expect(findGaps(recorded).gaps).toEqual([]);
+  });
+
   it("holds no key or signature material", () => {
     expect(JSON.stringify(json)).not.toMatch(/private.?key|mnemonic|signature|keypair/i);
   });
@@ -163,6 +167,38 @@ describe("the refused wallet", () => {
   });
 });
 
+describe("the refused customer", () => {
+  it("tells the refusal from the customer's side when the customer asked for another depositor's shares", () => {
+    const run = completeRun();
+    const { customer, otherWallets } = buildReplay(run);
+    const other = otherWallets[0]!;
+    const asked: AccessCheck = {
+      ...run.accessChecks![0]!,
+      owner: other,
+      requester: customer,
+      handle: "0x03",
+    };
+    const refuse = buildReplay({ ...run, accessChecks: [asked] }).steps.at(-1)!;
+    expect(refuse.title).toBe("The customer asks for someone else's shares, and is refused");
+    expect(refuse.refusal).toEqual(asked);
+    expect(refuse.aclCheck).toEqual({
+      handle: "0x03",
+      accounts: [
+        { label: "The second depositor", address: other, allowed: true },
+        { label: "The customer", address: customer, allowed: false },
+      ],
+    });
+    expect(findGaps({ ...run, accessChecks: [asked] }).gaps).toEqual([]);
+  });
+
+  it("ignores a refusal between wallets that did not deposit in the batch", () => {
+    const run = completeRun();
+    const { customer } = buildReplay(run);
+    const unrelated: AccessCheck = { ...run.accessChecks![0]!, owner: "0x09", requester: customer };
+    expect(findGaps({ ...run, accessChecks: [unrelated] }).gaps).toHaveLength(1);
+  });
+});
+
 describe("findGaps", () => {
   it("reports nothing for a complete run", () => {
     expect(findGaps(completeRun()).gaps).toEqual([]);
@@ -170,7 +206,9 @@ describe("findGaps", () => {
 
   it("names what is missing", () => {
     const run = { ...completeRun(), accessChecks: [] };
-    expect(findGaps(run).gaps).toEqual(["Let the second wallet try to decrypt these shares"]);
+    expect(findGaps(run).gaps).toEqual([
+      "Let one depositor try to decrypt the other depositor's shares",
+    ]);
     expect(findGaps({ ...run, transactions: [] })).toEqual({
       customer: null,
       gaps: ["Make a confidential deposit"],

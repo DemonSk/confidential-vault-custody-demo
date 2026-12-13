@@ -83,7 +83,8 @@ export interface Replay {
 /** Who sent a transaction, in the words the demo uses. */
 export function senderName(replay: Replay, tx: TransactionRecord): string {
   if (tx.sender === replay.customer) return "the customer";
-  if (tx.sender && replay.otherWallets.includes(tx.sender as Address)) return "the second depositor";
+  if (tx.sender && replay.otherWallets.includes(tx.sender as Address))
+    return "the second depositor";
   return tx.origin === "keeper" ? "Zama's settlement service" : "another wallet";
 }
 
@@ -112,6 +113,10 @@ interface Parts {
   shareHandle: Hex | undefined;
   disclosedDeposit: DisclosedValue | undefined;
   disclosedShares: DisclosedValue | undefined;
+  /**
+   * A refused decryption request: another wallet asking for the customer's shares or, when the
+   * recording has none, the customer asking for another depositor's shares.
+   */
   refusal: AccessCheck | undefined;
   /** Another wallet's on-chain attempt to move the customer's shares, which failed. */
   transferAttempt: TransactionRecord | undefined;
@@ -127,10 +132,13 @@ function partsFor(run: ExportedRun, deposit: TransactionRecord): Parts {
   const ofBatch = confirmed.filter((tx) => tx.batchId === batchId);
   const byCustomer = (item: RecordedEvent) => item.args.account === customer;
   const claim = ofBatch.find((tx) => event(tx, "Claimed", byCustomer));
-  const refusal = run.accessChecks?.find(
-    (check) =>
-      check.owner === customer && check.requester !== customer && check.outcome === "refused",
+  const refused = (run.accessChecks ?? []).filter((check) => check.outcome === "refused");
+  const otherDepositors = new Set(
+    ofBatch.filter((tx) => tx.type === "deposit" && tx.sender !== customer).map((tx) => tx.sender),
   );
+  const refusal =
+    refused.find((check) => check.owner === customer && check.requester !== customer) ??
+    refused.find((check) => check.requester === customer && otherDepositors.has(check.owner));
   const depositHandle = deposit.handles.find((item) => item.event === "Joined")?.handle;
   const disclosed = run.voluntarilyDisclosedDemoData.values.filter(
     (item) => item.account === customer,
@@ -141,9 +149,7 @@ function partsFor(run: ExportedRun, deposit: TransactionRecord): Parts {
     batchId,
     own: (type) => confirmed.find((tx) => tx.type === type && tx.sender === customer),
     settlement: (type) => (type === "claim" ? claim : ofBatch.find((tx) => tx.type === type)),
-    batch: run.batches.find(
-      (item) => item.batchId === batchId && item.batcher === depositBatcher,
-    ),
+    batch: run.batches.find((item) => item.batchId === batchId && item.batcher === depositBatcher),
     otherWallets: [
       ...new Set(
         ofBatch
@@ -179,7 +185,7 @@ function gapsOf(parts: Parts): string[] {
   );
   need(parts.disclosedDeposit, "Decrypt the deposit amount in recording mode");
   need(parts.disclosedShares, "Decrypt the vault shares in recording mode");
-  need(parts.refusal, "Let the second wallet try to decrypt these shares");
+  need(parts.refusal, "Let one depositor try to decrypt the other depositor's shares");
   need(parts.hasGrants, "Keep the live page open until it has read the access grants");
   return gaps;
 }
@@ -265,7 +271,11 @@ export function buildReplay(run: ExportedRun): Replay {
   const confirmed = run.transactions.filter((tx) => tx.status === "confirmed");
 
   /** Every grant recorded for a handle, one per account, wallets first. */
-  const accessTo = (handle: Hex | undefined, value: string, how: string): ValueAccess | undefined => {
+  const accessTo = (
+    handle: Hex | undefined,
+    value: string,
+    how: string,
+  ): ValueAccess | undefined => {
     if (!handle || !parts.hasGrants) return undefined;
     const holders = new Map<string, Holder>();
     for (const tx of confirmed) {
@@ -285,7 +295,9 @@ export function buildReplay(run: ExportedRun): Replay {
   const holderOf = (grant: AccessGrant, tx: TransactionRecord): Holder => {
     const name = (address: string) => names.get(address) ?? "Another account";
     const grantedBy =
-      grant.grantedBy === grant.grantedTo ? "itself" : name(grant.grantedBy).replace("The ", "the ");
+      grant.grantedBy === grant.grantedTo
+        ? "itself"
+        : name(grant.grantedBy).replace("The ", "the ");
     return grant.grantedTo === null
       ? { address: null, name: "Anyone", canDecrypt: true, grantedBy, grantedIn: tx }
       : {
@@ -305,6 +317,69 @@ export function buildReplay(run: ExportedRun): Replay {
     "UnwrapFinalized",
     (item) => item.args.receiver === depositBatcher,
   )?.args.encryptedAmount as Hex | undefined;
+
+  /** The refusal, told from whichever side the recording has. */
+  function refuseStep(): ReplayStep {
+    const refusal = parts.refusal;
+    const customerAsked = refusal?.requester === customer;
+    const attempt = parts.transferAttempt
+      ? " The second wallet also tried to move the shares on-chain. The share contract rejected that transaction."
+      : "";
+    if (refusal && customerAsked) {
+      return {
+        id: "refuse",
+        name: "Refuse",
+        title: "The customer asks for someone else's shares, and is refused",
+        text: "The customer signed a valid request for the second depositor's encrypted shares. The blockchain does not list the customer as allowed, so the request was refused. Depositors in the same batch cannot read each other's amounts, and the rule lives on-chain, not in this website.",
+        aclCheck: {
+          handle: refusal.handle,
+          accounts: [
+            {
+              label: "The second depositor",
+              address: refusal.owner,
+              allowed: refusal.ownerAllowed,
+            },
+            { label: "The customer", address: customer, allowed: refusal.requesterAllowed },
+          ],
+        },
+        facts: [readShares],
+        access: accessTo(
+          refusal.handle,
+          "the second depositor's encrypted shares",
+          "Only wallets on this list can decrypt these shares. The customer is not on it, so Zama's network will not decrypt them for the customer, whatever this website does.",
+        ),
+        refusal,
+        transactions: [],
+      };
+    }
+    return {
+      id: "refuse",
+      name: "Refuse",
+      title: "Another wallet asks, and is refused",
+      text: `${
+        refusal
+          ? "A second wallet signed a valid request for the same encrypted shares. The blockchain does not list it as allowed, so the request was refused. The rule lives on-chain, not in this website."
+          : "A second wallet can request the same encrypted shares, but the blockchain does not list it as allowed. This recording does not include that attempt."
+      }${attempt}`,
+      aclCheck: refusal && {
+        handle: refusal.handle,
+        accounts: [
+          { label: "The customer", address: customer, allowed: refusal.ownerAllowed },
+          {
+            label: "The second wallet",
+            address: refusal.requester,
+            allowed: refusal.requesterAllowed,
+          },
+        ],
+      },
+      facts: [readShares],
+      access: shareAccess(
+        "Only wallets on this list can decrypt the shares. The second wallet is not on it, so Zama's network will not decrypt them for it, whatever this website does.",
+      ),
+      refusal,
+      transactions: list(parts.transferAttempt),
+    };
+  }
 
   const steps: ReplayStep[] = [
     {
@@ -385,37 +460,7 @@ export function buildReplay(run: ExportedRun): Replay {
       facts: [readShares],
       transactions: [],
     },
-    {
-      id: "refuse",
-      name: "Refuse",
-      title: "Another wallet asks, and is refused",
-      text: `${
-        parts.refusal
-          ? "A second wallet signed a valid request for the same encrypted shares. The blockchain does not list it as allowed, so the request was refused. The rule lives on-chain, not in this website."
-          : "A second wallet can request the same encrypted shares, but the blockchain does not list it as allowed. This recording does not include that attempt."
-      }${
-        parts.transferAttempt
-          ? " The second wallet also tried to move the shares on-chain. The share contract rejected that transaction."
-          : ""
-      }`,
-      aclCheck: parts.refusal && {
-        handle: parts.refusal.handle,
-        accounts: [
-          { label: "The customer", address: customer, allowed: parts.refusal.ownerAllowed },
-          {
-            label: "The second wallet",
-            address: parts.refusal.requester,
-            allowed: parts.refusal.requesterAllowed,
-          },
-        ],
-      },
-      facts: [readShares],
-      access: shareAccess(
-        "Only wallets on this list can decrypt the shares. The second wallet is not on it, so Zama's network will not decrypt them for it, whatever this website does.",
-      ),
-      refusal: parts.refusal,
-      transactions: list(parts.transferAttempt),
-    },
+    refuseStep(),
   ];
 
   return {

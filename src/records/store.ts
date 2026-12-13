@@ -5,7 +5,6 @@ import type {
   AccessCheck,
   BatchRecord,
   DemoRecord,
-  DisclosedValue,
   TransactionRecord,
   TransactionType,
 } from "./types";
@@ -14,7 +13,13 @@ import type {
 // signatures are never passed to this module.
 
 const STORAGE_KEY = "confidential-vault-demo:record";
-const EMPTY: DemoRecord = { version: 1, transactions: [], batches: [], disclosed: [], accessChecks: [] };
+const EMPTY: DemoRecord = {
+  version: 1,
+  transactions: [],
+  batches: [],
+  disclosed: [],
+  accessChecks: [],
+};
 
 const listeners = new Set<() => void>();
 let state = load();
@@ -128,18 +133,6 @@ export function saveAccessCheck(check: AccessCheck) {
         (item) => !(item.handle === check.handle && item.requester === check.requester),
       ),
       check,
-    ],
-  }));
-}
-
-export function discloseValue(value: DisclosedValue) {
-  update((current) => ({
-    ...current,
-    disclosed: [
-      ...current.disclosed.filter(
-        (item) => !(item.handle === value.handle && item.account === value.account),
-      ),
-      value,
     ],
   }));
 }

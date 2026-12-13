@@ -19,9 +19,6 @@ const replay = buildReplay(run as unknown as ExportedRun);
 
 const hasDisclosures = run.voluntarilyDisclosedDemoData.values.length > 0;
 
-/** The batch used to develop this page. The notice disappears once the final run replaces it. */
-const REHEARSAL_BATCH = "2212";
-
 const TRANSACTION_NAMES: Record<TransactionType, string> = {
   mint: "Mint test USDC",
   approve: "Approve the wrap",
@@ -71,7 +68,9 @@ function AccessList({ access }: { access: ValueAccess }) {
             </span>
             <span className="grant">
               Granted by {holder.grantedBy} in{" "}
-              <TxLink hash={holder.grantedIn.hash}>{TRANSACTION_NAMES[holder.grantedIn.type]}</TxLink>
+              <TxLink hash={holder.grantedIn.hash}>
+                {TRANSACTION_NAMES[holder.grantedIn.type]}
+              </TxLink>
             </span>
           </li>
         ))}
@@ -119,11 +118,6 @@ export function DemoPage() {
           {new Date(replay.recordedAt).toLocaleDateString("en-GB", { dateStyle: "long" })}. Nothing
           is simulated, and you do not need a wallet.
         </p>
-        {replay.batchId === REHEARSAL_BATCH && (
-          <p className="note warn">
-            This is the rehearsal recording. The final one will replace it.
-          </p>
-        )}
       </div>
 
       <nav className="replay-steps" aria-label="Steps of the deposit">
@@ -196,11 +190,7 @@ export function DemoPage() {
             <p className="quiet-text">This step sends no transaction.</p>
           )}
           <div className="actions">
-            <button
-              className="quiet"
-              disabled={!previous}
-              onClick={() => goTo(index - 1)}
-            >
+            <button className="quiet" disabled={!previous} onClick={() => goTo(index - 1)}>
               Back
             </button>
             {next ? (

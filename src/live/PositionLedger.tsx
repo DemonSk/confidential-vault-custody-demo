@@ -46,8 +46,6 @@ export function PositionLedger({
             everyone: <PublicView handle={balances.data?.cUsdcHandle} />,
             owner: (
               <EncryptedValue
-                account={account}
-                label="Confidential USDC balance"
                 handle={balances.data?.cUsdcHandle}
                 contractAddress={contracts.cUsdc}
                 symbol="cUSDC"
@@ -62,8 +60,6 @@ export function PositionLedger({
                   everyone: <Sealed handle={joined} />,
                   owner: (
                     <EncryptedValue
-                      account={account}
-                      label={`Deposit in batch ${deposit.batchId}`}
                       handle={joined}
                       contractAddress={contracts.depositBatcher}
                       symbol="cUSDC"
@@ -78,8 +74,6 @@ export function PositionLedger({
             everyone: <PublicView handle={balances.data?.cShareHandle} />,
             owner: (
               <EncryptedValue
-                account={account}
-                label="Confidential vault share balance"
                 handle={balances.data?.cShareHandle}
                 contractAddress={contracts.cShare}
                 symbol={vaultCheck.data?.shareSymbol ?? "shares"}

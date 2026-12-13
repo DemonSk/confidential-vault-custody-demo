@@ -119,13 +119,13 @@ _The app supports every step below, and the settlement steps of milestone 4. Ite
 ## 7. Recording actual transaction data
 
 - [x] Add a way to clear the saved record, so the final run starts with an empty history
-- [ ] Make the final run from scratch, preferably with two new test wallets, and export it
-- [ ] Fetch all seven transaction receipts by hash
-- [ ] Record hashes, blocks, timestamps, senders, handles, the batch total and the exchange rate
-- [x] Recording mode (`/live?record`): amounts decrypted there are saved as voluntarily disclosed demo data; visitors see no disclosure or export tools
-- [ ] Record wallet A's decrypted deposit and shares in recording mode
-- [ ] Record the unauthorized result, including the ACL reads
-- [ ] Add the transaction hashes to the README
+- [x] Make the final run from scratch and export it (batch 2260: a new customer wallet, plus the rehearsal's first wallet as the second depositor)
+- [x] Fetch all eight transaction receipts by hash
+- [x] Record hashes, blocks, timestamps, senders, handles, the batch total and the exchange rate
+- [x] Recording mode (`/live?record`): amounts decrypted there are saved as voluntarily disclosed demo data. Removed after the final run; last in commit `d8a2404`
+- [x] Record wallet A's decrypted deposit and shares in recording mode
+- [x] Record the unauthorized result, including the ACL reads
+- [x] Add the transaction hashes to the README
 
 **Outcome:** one JSON file that fully describes the real deposit.
 
@@ -136,7 +136,7 @@ _The app supports every step below, and the settlement steps of milestone 4. Ite
 ## 8. Wallet-free demo mode
 
 - [x] Build a step-by-step replay from one recorded file, using the rehearsal export until the final one exists
-- [ ] Replace the rehearsal export with the final run
+- [x] Replace the rehearsal export with the final run
 - [x] Link each on-chain step to its transaction
 - [x] Explain encryption, access control, settlement and decryption in plain language
 - [x] Label the data as recorded, with its date
@@ -150,7 +150,7 @@ _The app supports every step below, and the settlement steps of milestone 4. Ite
 
 ## 9. Deployment and documentation
 
-- [ ] Deploy one site to Cloudflare Pages with a live page (connect, mint, wrap, deposit, decrypt) and a demo page
+- [x] Deploy one site to Cloudflare Pages with a live page (connect, mint, wrap, deposit, decrypt) and a demo page
 - [ ] Repeat a live deposit on the deployed site
 - [ ] Optional: add a Content Security Policy that includes the RPC, relayer and FHE key storage hosts
 - [ ] Replace every pending section in the README
@@ -166,7 +166,7 @@ _The app supports every step below, and the settlement steps of milestone 4. Ite
 ## 10. Presentation recording and final review
 
 - [ ] Check the batch timing, then join a few minutes before dispatch becomes possible
-- [ ] Record the presentation below, cutting the waiting period
+- [x] Record the presentation
 - [ ] Add the video link to the README
 - [ ] Review the repository as if seeing it for the first time
 

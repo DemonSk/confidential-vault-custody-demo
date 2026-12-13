@@ -1,0 +1,975 @@
+{
+  "schemaVersion": 1,
+  "exportedAt": "2026-12-13T18:13:34.753Z",
+  "network": {
+    "name": "Ethereum Sepolia",
+    "chainId": 11155111,
+    "testnet": true
+  },
+  "vault": {
+    "id": "steakhouse-usdc-high-yield",
+    "contracts": {
+      "usdc": "0x9b5Cd13b8eFbB58Dc25A05CF411D8056058aDFfF",
+      "cUsdc": "0x7c5BF43B851c1dff1a4feE8dB225b87f2C223639",
+      "depositBatcher": "0x5964855395836727Cf62E32d534B54Ccd855eB03",
+      "redeemBatcher": "0xd06F2a95A810F25745f9dCC1EBb8755877A81726",
+      "cShare": "0x9A4Ae4951A756B4742ba3a330911af6c1502eA70",
+      "erc4626Vault": "0x8c309e5F28CA7fAdE124ac2436F8d476bd6C6f74",
+      "acl": "0xf0Ffdc93b7E186bC2f8CB3dAA75D86d1930A433D"
+    }
+  },
+  "transactions": [
+    {
+      "hash": "0x1bb1b3df191041421eb9b420babd7b8a4f87ca55609eaacdddadaba61ece60b4",
+      "chainId": 11155111,
+      "type": "mint",
+      "status": "confirmed",
+      "origin": "app",
+      "sender": "0x4558bD8Bd0Af1b97166466C07007567413d2cc5a",
+      "targetContract": "0x9b5Cd13b8eFbB58Dc25A05CF411D8056058aDFfF",
+      "submittedAt": "2026-12-13T16:49:49.239Z",
+      "blockNumber": "12330291",
+      "blockTimestamp": "2026-12-13T16:50:00.000Z",
+      "gasUsed": "140988",
+      "batchId": null,
+      "handles": [],
+      "events": [
+        {
+          "contract": "0x9b5Cd13b8eFbB58Dc25A05CF411D8056058aDFfF",
+          "name": "Transfer",
+          "args": {
+            "from": "0x0000000000000000000000000000000000000000",
+            "to": "0x4558bD8Bd0Af1b97166466C07007567413d2cc5a",
+            "value": "10000000000"
+          }
+        }
+      ],
+      "encryptionMs": null,
+      "grants": []
+    },
+    {
+      "hash": "0xe0c4407199d805eab5f6db8042f865fbc5b5c82bf9a04f5c6788d95273fa1cdf",
+      "chainId": 11155111,
+      "type": "approve",
+      "status": "confirmed",
+      "origin": "app",
+      "sender": "0x4558bD8Bd0Af1b97166466C07007567413d2cc5a",
+      "targetContract": "0x9b5Cd13b8eFbB58Dc25A05CF411D8056058aDFfF",
+      "submittedAt": "2026-12-13T16:52:32.469Z",
+      "blockNumber": "12330301",
+      "blockTimestamp": "2026-12-13T16:52:36.000Z",
+      "gasUsed": "128285",
+      "batchId": null,
+      "handles": [],
+      "events": [
+        {
+          "contract": "0x9b5Cd13b8eFbB58Dc25A05CF411D8056058aDFfF",
+          "name": "Approval",
+          "args": {
+            "owner": "0x4558bD8Bd0Af1b97166466C07007567413d2cc5a",
+            "spender": "0x7c5BF43B851c1dff1a4feE8dB225b87f2C223639",
+            "value": "5000000000"
+          }
+        }
+      ],
+      "encryptionMs": null,
+      "grants": []
+    },
+    {
+      "hash": "0x7a00b5f9eda159da59cdaffac77e3459b1d727b762f8c3f984de8135d752fc48",
+      "chainId": 11155111,
+      "type": "wrap",
+      "status": "confirmed",
+      "origin": "app",
+      "sender": "0x4558bD8Bd0Af1b97166466C07007567413d2cc5a",
+      "targetContract": "0x7c5BF43B851c1dff1a4feE8dB225b87f2C223639",
+      "submittedAt": "2026-12-13T16:52:56.184Z",
+      "blockNumber": "12330303",
+      "blockTimestamp": "2026-12-13T16:53:00.000Z",
+      "gasUsed": "935157",
+      "batchId": null,
+      "handles": [
+        {
+          "event": "ConfidentialTransfer",
+          "contract": "0x7c5BF43B851c1dff1a4feE8dB225b87f2C223639",
+          "handle": "0x29bb512f8980ab291ab4a4c1b874488426f6f7536bff0000000000aa36a70500"
+        },
+        {
+          "event": "Wrap",
+          "contract": "0x7c5BF43B851c1dff1a4feE8dB225b87f2C223639",
+          "handle": "0x29bb512f8980ab291ab4a4c1b874488426f6f7536bff0000000000aa36a70500"
+        }
+      ],
+      "events": [
+        {
+          "contract": "0x9b5Cd13b8eFbB58Dc25A05CF411D8056058aDFfF",
+          "name": "Transfer",
+          "args": {
+            "from": "0x4558bD8Bd0Af1b97166466C07007567413d2cc5a",
+            "to": "0x7c5BF43B851c1dff1a4feE8dB225b87f2C223639",
+            "value": "5000000000"
+          }
+        },
+        {
+          "contract": "0x7c5BF43B851c1dff1a4feE8dB225b87f2C223639",
+          "name": "ConfidentialTransfer",
+          "args": {
+            "from": "0x0000000000000000000000000000000000000000",
+            "to": "0x4558bD8Bd0Af1b97166466C07007567413d2cc5a",
+            "amount": "0x29bb512f8980ab291ab4a4c1b874488426f6f7536bff0000000000aa36a70500"
+          }
+        },
+        {
+          "contract": "0x7c5BF43B851c1dff1a4feE8dB225b87f2C223639",
+          "name": "Wrap",
+          "args": {
+            "to": "0x4558bD8Bd0Af1b97166466C07007567413d2cc5a",
+            "roundedAmount": "5000000000",
+            "encryptedWrappedAmount": "0x29bb512f8980ab291ab4a4c1b874488426f6f7536bff0000000000aa36a70500"
+          }
+        }
+      ],
+      "encryptionMs": null,
+      "grants": [
+        {
+          "handle": "0xf65b70b0791f87c2b78c3e645da403f51d84b3a387ff0000000000aa36a70500",
+          "grantedBy": "0x7c5BF43B851c1dff1a4feE8dB225b87f2C223639",
+          "grantedTo": "0x7c5BF43B851c1dff1a4feE8dB225b87f2C223639"
+        },
+        {
+          "handle": "0xf65b70b0791f87c2b78c3e645da403f51d84b3a387ff0000000000aa36a70500",
+          "grantedBy": "0x7c5BF43B851c1dff1a4feE8dB225b87f2C223639",
+          "grantedTo": "0x4558bD8Bd0Af1b97166466C07007567413d2cc5a"
+        },
+        {
+          "handle": "0x29bb512f8980ab291ab4a4c1b874488426f6f7536bff0000000000aa36a70500",
+          "grantedBy": "0x7c5BF43B851c1dff1a4feE8dB225b87f2C223639",
+          "grantedTo": "0x4558bD8Bd0Af1b97166466C07007567413d2cc5a"
+        },
+        {
+          "handle": "0x29bb512f8980ab291ab4a4c1b874488426f6f7536bff0000000000aa36a70500",
+          "grantedBy": "0x7c5BF43B851c1dff1a4feE8dB225b87f2C223639",
+          "grantedTo": "0x7c5BF43B851c1dff1a4feE8dB225b87f2C223639"
+        }
+      ]
+    },
+    {
+      "hash": "0x5e2fb066e07f1ffcaa30fde64c735000abb3efac1b68c9fda9a13424d2ffbd81",
+      "chainId": 11155111,
+      "type": "deposit",
+      "status": "confirmed",
+      "origin": "app",
+      "sender": "0x4558bD8Bd0Af1b97166466C07007567413d2cc5a",
+      "targetContract": "0x7c5BF43B851c1dff1a4feE8dB225b87f2C223639",
+      "submittedAt": "2026-12-13T16:57:12.388Z",
+      "blockNumber": "12330322",
+      "blockTimestamp": "2026-12-13T16:57:12.000Z",
+      "gasUsed": "2948724",
+      "batchId": "2260",
+      "handles": [
+        {
+          "event": "ConfidentialTransfer",
+          "contract": "0x7c5BF43B851c1dff1a4feE8dB225b87f2C223639",
+          "handle": "0x6b8029836ffbb705001b87384edf44f74eec1ffcdfff0000000000aa36a70500"
+        },
+        {
+          "event": "Joined",
+          "contract": "0x5964855395836727Cf62E32d534B54Ccd855eB03",
+          "handle": "0xd0f5b57d19cb03be65a6a2ab68eaccf85089a7cb7cff0000000000aa36a70500"
+        },
+        {
+          "event": "ConfidentialTransfer",
+          "contract": "0x7c5BF43B851c1dff1a4feE8dB225b87f2C223639",
+          "handle": "0x2264b11bbab128d02279fadf3ad2dd9cb038283aabff0000000000aa36a70500"
+        }
+      ],
+      "events": [
+        {
+          "contract": "0x7c5BF43B851c1dff1a4feE8dB225b87f2C223639",
+          "name": "ConfidentialTransfer",
+          "args": {
+            "from": "0x4558bD8Bd0Af1b97166466C07007567413d2cc5a",
+            "to": "0x5964855395836727Cf62E32d534B54Ccd855eB03",
+            "amount": "0x6b8029836ffbb705001b87384edf44f74eec1ffcdfff0000000000aa36a70500"
+          }
+        },
+        {
+          "contract": "0x5964855395836727Cf62E32d534B54Ccd855eB03",
+          "name": "Joined",
+          "args": {
+            "batchId": "2260",
+            "account": "0x4558bD8Bd0Af1b97166466C07007567413d2cc5a",
+            "amount": "0xd0f5b57d19cb03be65a6a2ab68eaccf85089a7cb7cff0000000000aa36a70500"
+          }
+        },
+        {
+          "contract": "0x7c5BF43B851c1dff1a4feE8dB225b87f2C223639",
+          "name": "ConfidentialTransfer",
+          "args": {
+            "from": "0x5964855395836727Cf62E32d534B54Ccd855eB03",
+            "to": "0x4558bD8Bd0Af1b97166466C07007567413d2cc5a",
+            "amount": "0x2264b11bbab128d02279fadf3ad2dd9cb038283aabff0000000000aa36a70500"
+          }
+        }
+      ],
+      "encryptionMs": 9457,
+      "grants": [
+        {
+          "handle": "0x6f81faa5fa809a1828439e012bf5922828f1e39256ff0000000000aa36a70500",
+          "grantedBy": "0x7c5BF43B851c1dff1a4feE8dB225b87f2C223639",
+          "grantedTo": "0x7c5BF43B851c1dff1a4feE8dB225b87f2C223639"
+        },
+        {
+          "handle": "0x6f81faa5fa809a1828439e012bf5922828f1e39256ff0000000000aa36a70500",
+          "grantedBy": "0x7c5BF43B851c1dff1a4feE8dB225b87f2C223639",
+          "grantedTo": "0x4558bD8Bd0Af1b97166466C07007567413d2cc5a"
+        },
+        {
+          "handle": "0xf47aaa56c3cce6e6fe7e714a1eed60a1473c40a422ff0000000000aa36a70500",
+          "grantedBy": "0x7c5BF43B851c1dff1a4feE8dB225b87f2C223639",
+          "grantedTo": "0x7c5BF43B851c1dff1a4feE8dB225b87f2C223639"
+        },
+        {
+          "handle": "0xf47aaa56c3cce6e6fe7e714a1eed60a1473c40a422ff0000000000aa36a70500",
+          "grantedBy": "0x7c5BF43B851c1dff1a4feE8dB225b87f2C223639",
+          "grantedTo": "0x5964855395836727Cf62E32d534B54Ccd855eB03"
+        },
+        {
+          "handle": "0x6b8029836ffbb705001b87384edf44f74eec1ffcdfff0000000000aa36a70500",
+          "grantedBy": "0x7c5BF43B851c1dff1a4feE8dB225b87f2C223639",
+          "grantedTo": "0x4558bD8Bd0Af1b97166466C07007567413d2cc5a"
+        },
+        {
+          "handle": "0x6b8029836ffbb705001b87384edf44f74eec1ffcdfff0000000000aa36a70500",
+          "grantedBy": "0x7c5BF43B851c1dff1a4feE8dB225b87f2C223639",
+          "grantedTo": "0x5964855395836727Cf62E32d534B54Ccd855eB03"
+        },
+        {
+          "handle": "0x6b8029836ffbb705001b87384edf44f74eec1ffcdfff0000000000aa36a70500",
+          "grantedBy": "0x7c5BF43B851c1dff1a4feE8dB225b87f2C223639",
+          "grantedTo": "0x7c5BF43B851c1dff1a4feE8dB225b87f2C223639"
+        },
+        {
+          "handle": "0x6b8029836ffbb705001b87384edf44f74eec1ffcdfff0000000000aa36a70500",
+          "grantedBy": "0x5964855395836727Cf62E32d534B54Ccd855eB03",
+          "grantedTo": "0x5964855395836727Cf62E32d534B54Ccd855eB03"
+        },
+        {
+          "handle": "0xcdaafe8e3d13c83f2106189517be134207f4c7fe2fff0000000000aa36a70500",
+          "grantedBy": "0x5964855395836727Cf62E32d534B54Ccd855eB03",
+          "grantedTo": "0x5964855395836727Cf62E32d534B54Ccd855eB03"
+        },
+        {
+          "handle": "0xd0f5b57d19cb03be65a6a2ab68eaccf85089a7cb7cff0000000000aa36a70500",
+          "grantedBy": "0x5964855395836727Cf62E32d534B54Ccd855eB03",
+          "grantedTo": "0x5964855395836727Cf62E32d534B54Ccd855eB03"
+        },
+        {
+          "handle": "0xcdaafe8e3d13c83f2106189517be134207f4c7fe2fff0000000000aa36a70500",
+          "grantedBy": "0x5964855395836727Cf62E32d534B54Ccd855eB03",
+          "grantedTo": "0x4558bD8Bd0Af1b97166466C07007567413d2cc5a"
+        },
+        {
+          "handle": "0xd0f5b57d19cb03be65a6a2ab68eaccf85089a7cb7cff0000000000aa36a70500",
+          "grantedBy": "0x5964855395836727Cf62E32d534B54Ccd855eB03",
+          "grantedTo": "0x4558bD8Bd0Af1b97166466C07007567413d2cc5a"
+        },
+        {
+          "handle": "0xd5d1982e8cc4db8cf38f016f0e22e7933bc9ea0326ff0000000000aa36a70500",
+          "grantedBy": "0x7c5BF43B851c1dff1a4feE8dB225b87f2C223639",
+          "grantedTo": "0x7c5BF43B851c1dff1a4feE8dB225b87f2C223639"
+        },
+        {
+          "handle": "0xd5d1982e8cc4db8cf38f016f0e22e7933bc9ea0326ff0000000000aa36a70500",
+          "grantedBy": "0x7c5BF43B851c1dff1a4feE8dB225b87f2C223639",
+          "grantedTo": "0x5964855395836727Cf62E32d534B54Ccd855eB03"
+        },
+        {
+          "handle": "0xb688106a0d4a2a9d3778910670734a934ce2deb659ff0000000000aa36a70500",
+          "grantedBy": "0x7c5BF43B851c1dff1a4feE8dB225b87f2C223639",
+          "grantedTo": "0x7c5BF43B851c1dff1a4feE8dB225b87f2C223639"
+        },
+        {
+          "handle": "0xb688106a0d4a2a9d3778910670734a934ce2deb659ff0000000000aa36a70500",
+          "grantedBy": "0x7c5BF43B851c1dff1a4feE8dB225b87f2C223639",
+          "grantedTo": "0x4558bD8Bd0Af1b97166466C07007567413d2cc5a"
+        },
+        {
+          "handle": "0x2264b11bbab128d02279fadf3ad2dd9cb038283aabff0000000000aa36a70500",
+          "grantedBy": "0x7c5BF43B851c1dff1a4feE8dB225b87f2C223639",
+          "grantedTo": "0x5964855395836727Cf62E32d534B54Ccd855eB03"
+        },
+        {
+          "handle": "0x2264b11bbab128d02279fadf3ad2dd9cb038283aabff0000000000aa36a70500",
+          "grantedBy": "0x7c5BF43B851c1dff1a4feE8dB225b87f2C223639",
+          "grantedTo": "0x4558bD8Bd0Af1b97166466C07007567413d2cc5a"
+        },
+        {
+          "handle": "0x2264b11bbab128d02279fadf3ad2dd9cb038283aabff0000000000aa36a70500",
+          "grantedBy": "0x7c5BF43B851c1dff1a4feE8dB225b87f2C223639",
+          "grantedTo": "0x7c5BF43B851c1dff1a4feE8dB225b87f2C223639"
+        }
+      ]
+    },
+    {
+      "hash": "0xf3399caa0c6baac60b0512ca856fd985ca9f2c4a6b9bc8bf56242632459f24cb",
+      "chainId": 11155111,
+      "type": "deposit",
+      "status": "confirmed",
+      "origin": "app",
+      "sender": "0x6BC91149Af9Ca7fDbf60A1375E2e4588b1b907eA",
+      "targetContract": "0x7c5BF43B851c1dff1a4feE8dB225b87f2C223639",
+      "submittedAt": "2026-12-13T17:24:25.544Z",
+      "blockNumber": "12330452",
+      "blockTimestamp": "2026-12-13T17:24:36.000Z",
+      "gasUsed": "3003954",
+      "batchId": "2260",
+      "handles": [
+        {
+          "event": "ConfidentialTransfer",
+          "contract": "0x7c5BF43B851c1dff1a4feE8dB225b87f2C223639",
+          "handle": "0x85cced8a3b7d32faf61f892cef5a8900ff6bb8c8aeff0000000000aa36a70500"
+        },
+        {
+          "event": "Joined",
+          "contract": "0x5964855395836727Cf62E32d534B54Ccd855eB03",
+          "handle": "0x5bb5055a5f064305ad1cfdd625d7b367aeb942482aff0000000000aa36a70500"
+        },
+        {
+          "event": "ConfidentialTransfer",
+          "contract": "0x7c5BF43B851c1dff1a4feE8dB225b87f2C223639",
+          "handle": "0xcc163bd946d67c728a014cd66965de7fa0986b89b1ff0000000000aa36a70500"
+        }
+      ],
+      "events": [
+        {
+          "contract": "0x7c5BF43B851c1dff1a4feE8dB225b87f2C223639",
+          "name": "ConfidentialTransfer",
+          "args": {
+            "from": "0x6BC91149Af9Ca7fDbf60A1375E2e4588b1b907eA",
+            "to": "0x5964855395836727Cf62E32d534B54Ccd855eB03",
+            "amount": "0x85cced8a3b7d32faf61f892cef5a8900ff6bb8c8aeff0000000000aa36a70500"
+          }
+        },
+        {
+          "contract": "0x5964855395836727Cf62E32d534B54Ccd855eB03",
+          "name": "Joined",
+          "args": {
+            "batchId": "2260",
+            "account": "0x6BC91149Af9Ca7fDbf60A1375E2e4588b1b907eA",
+            "amount": "0x5bb5055a5f064305ad1cfdd625d7b367aeb942482aff0000000000aa36a70500"
+          }
+        },
+        {
+          "contract": "0x7c5BF43B851c1dff1a4feE8dB225b87f2C223639",
+          "name": "ConfidentialTransfer",
+          "args": {
+            "from": "0x5964855395836727Cf62E32d534B54Ccd855eB03",
+            "to": "0x6BC91149Af9Ca7fDbf60A1375E2e4588b1b907eA",
+            "amount": "0xcc163bd946d67c728a014cd66965de7fa0986b89b1ff0000000000aa36a70500"
+          }
+        }
+      ],
+      "encryptionMs": 9105,
+      "grants": [
+        {
+          "handle": "0xa2ce7660f3b1017e97f0ff570931fef96114cf7f14ff0000000000aa36a70500",
+          "grantedBy": "0x7c5BF43B851c1dff1a4feE8dB225b87f2C223639",
+          "grantedTo": "0x7c5BF43B851c1dff1a4feE8dB225b87f2C223639"
+        },
+        {
+          "handle": "0xa2ce7660f3b1017e97f0ff570931fef96114cf7f14ff0000000000aa36a70500",
+          "grantedBy": "0x7c5BF43B851c1dff1a4feE8dB225b87f2C223639",
+          "grantedTo": "0x6BC91149Af9Ca7fDbf60A1375E2e4588b1b907eA"
+        },
+        {
+          "handle": "0xa470419ba9bff67216afde3980a9e03b8b7a84971eff0000000000aa36a70500",
+          "grantedBy": "0x7c5BF43B851c1dff1a4feE8dB225b87f2C223639",
+          "grantedTo": "0x7c5BF43B851c1dff1a4feE8dB225b87f2C223639"
+        },
+        {
+          "handle": "0xa470419ba9bff67216afde3980a9e03b8b7a84971eff0000000000aa36a70500",
+          "grantedBy": "0x7c5BF43B851c1dff1a4feE8dB225b87f2C223639",
+          "grantedTo": "0x5964855395836727Cf62E32d534B54Ccd855eB03"
+        },
+        {
+          "handle": "0x85cced8a3b7d32faf61f892cef5a8900ff6bb8c8aeff0000000000aa36a70500",
+          "grantedBy": "0x7c5BF43B851c1dff1a4feE8dB225b87f2C223639",
+          "grantedTo": "0x6BC91149Af9Ca7fDbf60A1375E2e4588b1b907eA"
+        },
+        {
+          "handle": "0x85cced8a3b7d32faf61f892cef5a8900ff6bb8c8aeff0000000000aa36a70500",
+          "grantedBy": "0x7c5BF43B851c1dff1a4feE8dB225b87f2C223639",
+          "grantedTo": "0x5964855395836727Cf62E32d534B54Ccd855eB03"
+        },
+        {
+          "handle": "0x85cced8a3b7d32faf61f892cef5a8900ff6bb8c8aeff0000000000aa36a70500",
+          "grantedBy": "0x7c5BF43B851c1dff1a4feE8dB225b87f2C223639",
+          "grantedTo": "0x7c5BF43B851c1dff1a4feE8dB225b87f2C223639"
+        },
+        {
+          "handle": "0xa95d55f0df0bc4068ed3de9d17eac1700198a290c0ff0000000000aa36a70500",
+          "grantedBy": "0x5964855395836727Cf62E32d534B54Ccd855eB03",
+          "grantedTo": "0x5964855395836727Cf62E32d534B54Ccd855eB03"
+        },
+        {
+          "handle": "0x5bb5055a5f064305ad1cfdd625d7b367aeb942482aff0000000000aa36a70500",
+          "grantedBy": "0x5964855395836727Cf62E32d534B54Ccd855eB03",
+          "grantedTo": "0x5964855395836727Cf62E32d534B54Ccd855eB03"
+        },
+        {
+          "handle": "0xa95d55f0df0bc4068ed3de9d17eac1700198a290c0ff0000000000aa36a70500",
+          "grantedBy": "0x5964855395836727Cf62E32d534B54Ccd855eB03",
+          "grantedTo": "0x6BC91149Af9Ca7fDbf60A1375E2e4588b1b907eA"
+        },
+        {
+          "handle": "0x5bb5055a5f064305ad1cfdd625d7b367aeb942482aff0000000000aa36a70500",
+          "grantedBy": "0x5964855395836727Cf62E32d534B54Ccd855eB03",
+          "grantedTo": "0x6BC91149Af9Ca7fDbf60A1375E2e4588b1b907eA"
+        },
+        {
+          "handle": "0x2e05e3308c6aad26593dfcd7e6cb4862e4b89b1396ff0000000000aa36a70500",
+          "grantedBy": "0x7c5BF43B851c1dff1a4feE8dB225b87f2C223639",
+          "grantedTo": "0x7c5BF43B851c1dff1a4feE8dB225b87f2C223639"
+        },
+        {
+          "handle": "0x2e05e3308c6aad26593dfcd7e6cb4862e4b89b1396ff0000000000aa36a70500",
+          "grantedBy": "0x7c5BF43B851c1dff1a4feE8dB225b87f2C223639",
+          "grantedTo": "0x5964855395836727Cf62E32d534B54Ccd855eB03"
+        },
+        {
+          "handle": "0x074d6fa5d9dff6802815a23c7648ec6c10bc5e998aff0000000000aa36a70500",
+          "grantedBy": "0x7c5BF43B851c1dff1a4feE8dB225b87f2C223639",
+          "grantedTo": "0x7c5BF43B851c1dff1a4feE8dB225b87f2C223639"
+        },
+        {
+          "handle": "0x074d6fa5d9dff6802815a23c7648ec6c10bc5e998aff0000000000aa36a70500",
+          "grantedBy": "0x7c5BF43B851c1dff1a4feE8dB225b87f2C223639",
+          "grantedTo": "0x6BC91149Af9Ca7fDbf60A1375E2e4588b1b907eA"
+        },
+        {
+          "handle": "0xcc163bd946d67c728a014cd66965de7fa0986b89b1ff0000000000aa36a70500",
+          "grantedBy": "0x7c5BF43B851c1dff1a4feE8dB225b87f2C223639",
+          "grantedTo": "0x5964855395836727Cf62E32d534B54Ccd855eB03"
+        },
+        {
+          "handle": "0xcc163bd946d67c728a014cd66965de7fa0986b89b1ff0000000000aa36a70500",
+          "grantedBy": "0x7c5BF43B851c1dff1a4feE8dB225b87f2C223639",
+          "grantedTo": "0x6BC91149Af9Ca7fDbf60A1375E2e4588b1b907eA"
+        },
+        {
+          "handle": "0xcc163bd946d67c728a014cd66965de7fa0986b89b1ff0000000000aa36a70500",
+          "grantedBy": "0x7c5BF43B851c1dff1a4feE8dB225b87f2C223639",
+          "grantedTo": "0x7c5BF43B851c1dff1a4feE8dB225b87f2C223639"
+        }
+      ]
+    },
+    {
+      "hash": "0x8c069f1fe431c2da7d3e959fe3ec2954a19f0aa1eac36a4d832505df02181a31",
+      "chainId": 11155111,
+      "type": "dispatch",
+      "status": "confirmed",
+      "origin": "keeper",
+      "sender": "0xA90b53dD02b09eb978764AC136A6C59326BF78B7",
+      "targetContract": "0xcA11bde05977b3631167028862bE2a173976CA11",
+      "submittedAt": null,
+      "blockNumber": "12330454",
+      "blockTimestamp": "2026-12-13T17:25:00.000Z",
+      "gasUsed": "13798120",
+      "batchId": "2260",
+      "handles": [
+        {
+          "event": "ConfidentialTransfer",
+          "contract": "0x7c5BF43B851c1dff1a4feE8dB225b87f2C223639",
+          "handle": "0x1334e4df090c9e8a4de3276213aac4e116a4cae99cff0000000000aa36a70500"
+        },
+        {
+          "event": "UnwrapRequested",
+          "contract": "0x7c5BF43B851c1dff1a4feE8dB225b87f2C223639",
+          "handle": "0x1334e4df090c9e8a4de3276213aac4e116a4cae99cff0000000000aa36a70500"
+        }
+      ],
+      "events": [
+        {
+          "contract": "0x7c5BF43B851c1dff1a4feE8dB225b87f2C223639",
+          "name": "ConfidentialTransfer",
+          "args": {
+            "from": "0x5964855395836727Cf62E32d534B54Ccd855eB03",
+            "to": "0x0000000000000000000000000000000000000000",
+            "amount": "0x1334e4df090c9e8a4de3276213aac4e116a4cae99cff0000000000aa36a70500"
+          }
+        },
+        {
+          "contract": "0x7c5BF43B851c1dff1a4feE8dB225b87f2C223639",
+          "name": "UnwrapRequested",
+          "args": {
+            "receiver": "0x5964855395836727Cf62E32d534B54Ccd855eB03",
+            "unwrapRequestId": "0x1334e4df090c9e8a4de3276213aac4e116a4cae99cff0000000000aa36a70500",
+            "amount": "0x1334e4df090c9e8a4de3276213aac4e116a4cae99cff0000000000aa36a70500"
+          }
+        },
+        {
+          "contract": "0x5964855395836727Cf62E32d534B54Ccd855eB03",
+          "name": "BatchDispatched",
+          "args": {
+            "batchId": "2260"
+          }
+        }
+      ],
+      "encryptionMs": null,
+      "grants": [
+        {
+          "handle": "0x9b563aa56df5c803a35216e217fc0d6260f5d12e2cff0000000000aa36a70500",
+          "grantedBy": "0x7c5BF43B851c1dff1a4feE8dB225b87f2C223639",
+          "grantedTo": "0x7c5BF43B851c1dff1a4feE8dB225b87f2C223639"
+        },
+        {
+          "handle": "0x9b563aa56df5c803a35216e217fc0d6260f5d12e2cff0000000000aa36a70500",
+          "grantedBy": "0x7c5BF43B851c1dff1a4feE8dB225b87f2C223639",
+          "grantedTo": "0x5964855395836727Cf62E32d534B54Ccd855eB03"
+        },
+        {
+          "handle": "0x1334e4df090c9e8a4de3276213aac4e116a4cae99cff0000000000aa36a70500",
+          "grantedBy": "0x7c5BF43B851c1dff1a4feE8dB225b87f2C223639",
+          "grantedTo": "0x5964855395836727Cf62E32d534B54Ccd855eB03"
+        },
+        {
+          "handle": "0x1334e4df090c9e8a4de3276213aac4e116a4cae99cff0000000000aa36a70500",
+          "grantedBy": "0x7c5BF43B851c1dff1a4feE8dB225b87f2C223639",
+          "grantedTo": "0x7c5BF43B851c1dff1a4feE8dB225b87f2C223639"
+        },
+        {
+          "handle": "0x1334e4df090c9e8a4de3276213aac4e116a4cae99cff0000000000aa36a70500",
+          "grantedBy": "0x7c5BF43B851c1dff1a4feE8dB225b87f2C223639",
+          "grantedTo": null
+        }
+      ]
+    },
+    {
+      "hash": "0x8f5e545db9164e517082879b298e1b8644c225bfd1e739588056da65a94a43a1",
+      "chainId": 11155111,
+      "type": "finalize",
+      "status": "confirmed",
+      "origin": "keeper",
+      "sender": "0x974b27af6914F9A5976c777d840ff5F406F3f828",
+      "targetContract": "0xcA11bde05977b3631167028862bE2a173976CA11",
+      "submittedAt": null,
+      "blockNumber": "12330463",
+      "blockTimestamp": "2026-12-13T17:27:00.000Z",
+      "gasUsed": "9654372",
+      "batchId": "2260",
+      "handles": [
+        {
+          "event": "UnwrapFinalized",
+          "contract": "0x7c5BF43B851c1dff1a4feE8dB225b87f2C223639",
+          "handle": "0x1334e4df090c9e8a4de3276213aac4e116a4cae99cff0000000000aa36a70500"
+        },
+        {
+          "event": "ConfidentialTransfer",
+          "contract": "0x9A4Ae4951A756B4742ba3a330911af6c1502eA70",
+          "handle": "0x486c3783be3c32ce250ff0de65ccf2ad32d4116ec5ff0000000000aa36a70500"
+        }
+      ],
+      "events": [
+        {
+          "contract": "0x9b5Cd13b8eFbB58Dc25A05CF411D8056058aDFfF",
+          "name": "Transfer",
+          "args": {
+            "from": "0x7c5BF43B851c1dff1a4feE8dB225b87f2C223639",
+            "to": "0x5964855395836727Cf62E32d534B54Ccd855eB03",
+            "value": "12500000000"
+          }
+        },
+        {
+          "contract": "0x7c5BF43B851c1dff1a4feE8dB225b87f2C223639",
+          "name": "UnwrapFinalized",
+          "args": {
+            "receiver": "0x5964855395836727Cf62E32d534B54Ccd855eB03",
+            "unwrapRequestId": "0x1334e4df090c9e8a4de3276213aac4e116a4cae99cff0000000000aa36a70500",
+            "encryptedAmount": "0x1334e4df090c9e8a4de3276213aac4e116a4cae99cff0000000000aa36a70500",
+            "cleartextAmount": "12500000000"
+          }
+        },
+        {
+          "contract": "0x9b5Cd13b8eFbB58Dc25A05CF411D8056058aDFfF",
+          "name": "Approval",
+          "args": {
+            "owner": "0x5964855395836727Cf62E32d534B54Ccd855eB03",
+            "spender": "0x8c309e5F28CA7fAdE124ac2436F8d476bd6C6f74",
+            "value": "12500000000"
+          }
+        },
+        {
+          "contract": "0x9b5Cd13b8eFbB58Dc25A05CF411D8056058aDFfF",
+          "name": "Transfer",
+          "args": {
+            "from": "0x5964855395836727Cf62E32d534B54Ccd855eB03",
+            "to": "0x8c309e5F28CA7fAdE124ac2436F8d476bd6C6f74",
+            "value": "12500000000"
+          }
+        },
+        {
+          "contract": "0x8c309e5F28CA7fAdE124ac2436F8d476bd6C6f74",
+          "name": "Transfer",
+          "args": {
+            "from": "0x0000000000000000000000000000000000000000",
+            "to": "0x5964855395836727Cf62E32d534B54Ccd855eB03",
+            "value": "12500000000000000000000"
+          }
+        },
+        {
+          "contract": "0x8c309e5F28CA7fAdE124ac2436F8d476bd6C6f74",
+          "name": "Transfer",
+          "args": {
+            "from": "0x5964855395836727Cf62E32d534B54Ccd855eB03",
+            "to": "0x9A4Ae4951A756B4742ba3a330911af6c1502eA70",
+            "value": "12500000000000000000000"
+          }
+        },
+        {
+          "contract": "0x9A4Ae4951A756B4742ba3a330911af6c1502eA70",
+          "name": "ConfidentialTransfer",
+          "args": {
+            "from": "0x0000000000000000000000000000000000000000",
+            "to": "0x5964855395836727Cf62E32d534B54Ccd855eB03",
+            "amount": "0x486c3783be3c32ce250ff0de65ccf2ad32d4116ec5ff0000000000aa36a70500"
+          }
+        },
+        {
+          "contract": "0x5964855395836727Cf62E32d534B54Ccd855eB03",
+          "name": "BatchFinalized",
+          "args": {
+            "batchId": "2260",
+            "exchangeRate": "1000000"
+          }
+        }
+      ],
+      "encryptionMs": null,
+      "grants": [
+        {
+          "handle": "0x75f93d190afec11d87d09757f9dca7aff3faae09faff0000000000aa36a70500",
+          "grantedBy": "0x9A4Ae4951A756B4742ba3a330911af6c1502eA70",
+          "grantedTo": "0x9A4Ae4951A756B4742ba3a330911af6c1502eA70"
+        },
+        {
+          "handle": "0x75f93d190afec11d87d09757f9dca7aff3faae09faff0000000000aa36a70500",
+          "grantedBy": "0x9A4Ae4951A756B4742ba3a330911af6c1502eA70",
+          "grantedTo": "0x5964855395836727Cf62E32d534B54Ccd855eB03"
+        },
+        {
+          "handle": "0x486c3783be3c32ce250ff0de65ccf2ad32d4116ec5ff0000000000aa36a70500",
+          "grantedBy": "0x9A4Ae4951A756B4742ba3a330911af6c1502eA70",
+          "grantedTo": "0x5964855395836727Cf62E32d534B54Ccd855eB03"
+        },
+        {
+          "handle": "0x486c3783be3c32ce250ff0de65ccf2ad32d4116ec5ff0000000000aa36a70500",
+          "grantedBy": "0x9A4Ae4951A756B4742ba3a330911af6c1502eA70",
+          "grantedTo": "0x9A4Ae4951A756B4742ba3a330911af6c1502eA70"
+        }
+      ]
+    },
+    {
+      "hash": "0x63a8eda4548ed33b1627d6b9b117cd7ca9947ee17f4e5b8cdb8b4995d77f7fbe",
+      "chainId": 11155111,
+      "type": "claim",
+      "status": "confirmed",
+      "origin": "keeper",
+      "sender": "0xA90b53dD02b09eb978764AC136A6C59326BF78B7",
+      "targetContract": "0xcA11bde05977b3631167028862bE2a173976CA11",
+      "submittedAt": null,
+      "blockNumber": "12330473",
+      "blockTimestamp": "2026-12-13T17:29:12.000Z",
+      "gasUsed": "2775559",
+      "batchId": "2260",
+      "handles": [
+        {
+          "event": "ConfidentialTransfer",
+          "contract": "0x9A4Ae4951A756B4742ba3a330911af6c1502eA70",
+          "handle": "0x9819621707a54084a57585b277a8009f11f96dcc22ff0000000000aa36a70500"
+        },
+        {
+          "event": "Claimed",
+          "contract": "0x5964855395836727Cf62E32d534B54Ccd855eB03",
+          "handle": "0x9819621707a54084a57585b277a8009f11f96dcc22ff0000000000aa36a70500"
+        },
+        {
+          "event": "ConfidentialTransfer",
+          "contract": "0x9A4Ae4951A756B4742ba3a330911af6c1502eA70",
+          "handle": "0x1c67bc71bb2ca926bad27a676ea4f5d16b3b6e0adcff0000000000aa36a70500"
+        },
+        {
+          "event": "Claimed",
+          "contract": "0x5964855395836727Cf62E32d534B54Ccd855eB03",
+          "handle": "0x1c67bc71bb2ca926bad27a676ea4f5d16b3b6e0adcff0000000000aa36a70500"
+        }
+      ],
+      "events": [
+        {
+          "contract": "0x9A4Ae4951A756B4742ba3a330911af6c1502eA70",
+          "name": "ConfidentialTransfer",
+          "args": {
+            "from": "0x5964855395836727Cf62E32d534B54Ccd855eB03",
+            "to": "0x4558bD8Bd0Af1b97166466C07007567413d2cc5a",
+            "amount": "0x9819621707a54084a57585b277a8009f11f96dcc22ff0000000000aa36a70500"
+          }
+        },
+        {
+          "contract": "0x5964855395836727Cf62E32d534B54Ccd855eB03",
+          "name": "Claimed",
+          "args": {
+            "batchId": "2260",
+            "account": "0x4558bD8Bd0Af1b97166466C07007567413d2cc5a",
+            "amount": "0x9819621707a54084a57585b277a8009f11f96dcc22ff0000000000aa36a70500"
+          }
+        },
+        {
+          "contract": "0x9A4Ae4951A756B4742ba3a330911af6c1502eA70",
+          "name": "ConfidentialTransfer",
+          "args": {
+            "from": "0x5964855395836727Cf62E32d534B54Ccd855eB03",
+            "to": "0x6BC91149Af9Ca7fDbf60A1375E2e4588b1b907eA",
+            "amount": "0x1c67bc71bb2ca926bad27a676ea4f5d16b3b6e0adcff0000000000aa36a70500"
+          }
+        },
+        {
+          "contract": "0x5964855395836727Cf62E32d534B54Ccd855eB03",
+          "name": "Claimed",
+          "args": {
+            "batchId": "2260",
+            "account": "0x6BC91149Af9Ca7fDbf60A1375E2e4588b1b907eA",
+            "amount": "0x1c67bc71bb2ca926bad27a676ea4f5d16b3b6e0adcff0000000000aa36a70500"
+          }
+        }
+      ],
+      "encryptionMs": null,
+      "grants": [
+        {
+          "handle": "0x693b7689c4fbb816d43244284158abffdb502ad326ff0000000000aa36a70500",
+          "grantedBy": "0x9A4Ae4951A756B4742ba3a330911af6c1502eA70",
+          "grantedTo": "0x9A4Ae4951A756B4742ba3a330911af6c1502eA70"
+        },
+        {
+          "handle": "0x693b7689c4fbb816d43244284158abffdb502ad326ff0000000000aa36a70500",
+          "grantedBy": "0x9A4Ae4951A756B4742ba3a330911af6c1502eA70",
+          "grantedTo": "0x5964855395836727Cf62E32d534B54Ccd855eB03"
+        },
+        {
+          "handle": "0x3514b1b535013c7fab24669f8115d2a7c6f4cd7265ff0000000000aa36a70500",
+          "grantedBy": "0x9A4Ae4951A756B4742ba3a330911af6c1502eA70",
+          "grantedTo": "0x9A4Ae4951A756B4742ba3a330911af6c1502eA70"
+        },
+        {
+          "handle": "0x3514b1b535013c7fab24669f8115d2a7c6f4cd7265ff0000000000aa36a70500",
+          "grantedBy": "0x9A4Ae4951A756B4742ba3a330911af6c1502eA70",
+          "grantedTo": "0x4558bD8Bd0Af1b97166466C07007567413d2cc5a"
+        },
+        {
+          "handle": "0x9819621707a54084a57585b277a8009f11f96dcc22ff0000000000aa36a70500",
+          "grantedBy": "0x9A4Ae4951A756B4742ba3a330911af6c1502eA70",
+          "grantedTo": "0x5964855395836727Cf62E32d534B54Ccd855eB03"
+        },
+        {
+          "handle": "0x9819621707a54084a57585b277a8009f11f96dcc22ff0000000000aa36a70500",
+          "grantedBy": "0x9A4Ae4951A756B4742ba3a330911af6c1502eA70",
+          "grantedTo": "0x4558bD8Bd0Af1b97166466C07007567413d2cc5a"
+        },
+        {
+          "handle": "0x9819621707a54084a57585b277a8009f11f96dcc22ff0000000000aa36a70500",
+          "grantedBy": "0x9A4Ae4951A756B4742ba3a330911af6c1502eA70",
+          "grantedTo": "0x9A4Ae4951A756B4742ba3a330911af6c1502eA70"
+        },
+        {
+          "handle": "0x0dbe625bbedf25f21ac629b605abd102d9b0926d01ff0000000000aa36a70500",
+          "grantedBy": "0x5964855395836727Cf62E32d534B54Ccd855eB03",
+          "grantedTo": "0x5964855395836727Cf62E32d534B54Ccd855eB03"
+        },
+        {
+          "handle": "0x0dbe625bbedf25f21ac629b605abd102d9b0926d01ff0000000000aa36a70500",
+          "grantedBy": "0x5964855395836727Cf62E32d534B54Ccd855eB03",
+          "grantedTo": "0x4558bD8Bd0Af1b97166466C07007567413d2cc5a"
+        },
+        {
+          "handle": "0xfe9ca00f0a7851b1b7846fe23c9020279457df78baff0000000000aa36a70500",
+          "grantedBy": "0x9A4Ae4951A756B4742ba3a330911af6c1502eA70",
+          "grantedTo": "0x9A4Ae4951A756B4742ba3a330911af6c1502eA70"
+        },
+        {
+          "handle": "0xfe9ca00f0a7851b1b7846fe23c9020279457df78baff0000000000aa36a70500",
+          "grantedBy": "0x9A4Ae4951A756B4742ba3a330911af6c1502eA70",
+          "grantedTo": "0x5964855395836727Cf62E32d534B54Ccd855eB03"
+        },
+        {
+          "handle": "0x7f849169f1556404857c2f4dfa6f6234cca34f253bff0000000000aa36a70500",
+          "grantedBy": "0x9A4Ae4951A756B4742ba3a330911af6c1502eA70",
+          "grantedTo": "0x9A4Ae4951A756B4742ba3a330911af6c1502eA70"
+        },
+        {
+          "handle": "0x7f849169f1556404857c2f4dfa6f6234cca34f253bff0000000000aa36a70500",
+          "grantedBy": "0x9A4Ae4951A756B4742ba3a330911af6c1502eA70",
+          "grantedTo": "0x6BC91149Af9Ca7fDbf60A1375E2e4588b1b907eA"
+        },
+        {
+          "handle": "0x1c67bc71bb2ca926bad27a676ea4f5d16b3b6e0adcff0000000000aa36a70500",
+          "grantedBy": "0x9A4Ae4951A756B4742ba3a330911af6c1502eA70",
+          "grantedTo": "0x5964855395836727Cf62E32d534B54Ccd855eB03"
+        },
+        {
+          "handle": "0x1c67bc71bb2ca926bad27a676ea4f5d16b3b6e0adcff0000000000aa36a70500",
+          "grantedBy": "0x9A4Ae4951A756B4742ba3a330911af6c1502eA70",
+          "grantedTo": "0x6BC91149Af9Ca7fDbf60A1375E2e4588b1b907eA"
+        },
+        {
+          "handle": "0x1c67bc71bb2ca926bad27a676ea4f5d16b3b6e0adcff0000000000aa36a70500",
+          "grantedBy": "0x9A4Ae4951A756B4742ba3a330911af6c1502eA70",
+          "grantedTo": "0x9A4Ae4951A756B4742ba3a330911af6c1502eA70"
+        },
+        {
+          "handle": "0xef8cb9da6d7352b242fd57511c467efdcadb156ef1ff0000000000aa36a70500",
+          "grantedBy": "0x5964855395836727Cf62E32d534B54Ccd855eB03",
+          "grantedTo": "0x5964855395836727Cf62E32d534B54Ccd855eB03"
+        },
+        {
+          "handle": "0xef8cb9da6d7352b242fd57511c467efdcadb156ef1ff0000000000aa36a70500",
+          "grantedBy": "0x5964855395836727Cf62E32d534B54Ccd855eB03",
+          "grantedTo": "0x6BC91149Af9Ca7fDbf60A1375E2e4588b1b907eA"
+        }
+      ]
+    }
+  ],
+  "batches": [
+    {
+      "batcher": "0x5964855395836727Cf62E32d534B54Ccd855eB03",
+      "batchId": "2260",
+      "state": "finalized",
+      "createdAt": "2026-12-13T16:25:00.000Z",
+      "dispatchableAt": "2026-12-13T17:23:00.000Z",
+      "dispatchedAt": "2026-12-13T17:25:00.000Z",
+      "exchangeRate": {
+        "rate": "1000000",
+        "decimals": 6
+      },
+      "observedAt": "2026-12-13T17:27:00.000Z"
+    }
+  ],
+  "accessChecks": [
+    {
+      "owner": "0x4558bD8Bd0Af1b97166466C07007567413d2cc5a",
+      "requester": "0x4558bD8Bd0Af1b97166466C07007567413d2cc5a",
+      "contract": "0x9A4Ae4951A756B4742ba3a330911af6c1502eA70",
+      "handle": "0x3514b1b535013c7fab24669f8115d2a7c6f4cd7265ff0000000000aa36a70500",
+      "ownerAllowed": true,
+      "requesterAllowed": true,
+      "outcome": "decrypted",
+      "errorCode": null,
+      "checkedAt": "2026-12-13T17:33:30.510Z"
+    },
+    {
+      "owner": "0x6BC91149Af9Ca7fDbf60A1375E2e4588b1b907eA",
+      "requester": "0x4558bD8Bd0Af1b97166466C07007567413d2cc5a",
+      "contract": "0x9A4Ae4951A756B4742ba3a330911af6c1502eA70",
+      "handle": "0x7f849169f1556404857c2f4dfa6f6234cca34f253bff0000000000aa36a70500",
+      "ownerAllowed": true,
+      "requesterAllowed": false,
+      "outcome": "refused",
+      "errorCode": "NOT_ENTITLED",
+      "checkedAt": "2026-12-13T18:07:33.662Z"
+    },
+    {
+      "owner": "0x4558bD8Bd0Af1b97166466C07007567413d2cc5a",
+      "requester": "0x6BC91149Af9Ca7fDbf60A1375E2e4588b1b907eA",
+      "contract": "0x9A4Ae4951A756B4742ba3a330911af6c1502eA70",
+      "handle": "0x3514b1b535013c7fab24669f8115d2a7c6f4cd7265ff0000000000aa36a70500",
+      "ownerAllowed": true,
+      "requesterAllowed": false,
+      "outcome": "refused",
+      "errorCode": "NOT_ENTITLED",
+      "checkedAt": "2026-12-13T18:13:16.611Z"
+    },
+    {
+      "owner": "0x6BC91149Af9Ca7fDbf60A1375E2e4588b1b907eA",
+      "requester": "0x6BC91149Af9Ca7fDbf60A1375E2e4588b1b907eA",
+      "contract": "0x9A4Ae4951A756B4742ba3a330911af6c1502eA70",
+      "handle": "0x7f849169f1556404857c2f4dfa6f6234cca34f253bff0000000000aa36a70500",
+      "ownerAllowed": true,
+      "requesterAllowed": true,
+      "outcome": "decrypted",
+      "errorCode": null,
+      "checkedAt": "2026-12-13T18:13:19.726Z"
+    }
+  ],
+  "voluntarilyDisclosedDemoData": {
+    "notice": "These testnet values are encrypted on-chain. The wallet owner decrypted them and chose to publish them for this demo.",
+    "values": [
+      {
+        "label": "Confidential USDC balance",
+        "account": "0x4558bD8Bd0Af1b97166466C07007567413d2cc5a",
+        "contract": "0x7c5BF43B851c1dff1a4feE8dB225b87f2C223639",
+        "handle": "0xf65b70b0791f87c2b78c3e645da403f51d84b3a387ff0000000000aa36a70500",
+        "value": "5000000000",
+        "decimals": 6,
+        "symbol": "cUSDC",
+        "disclosedAt": "2026-12-13T16:54:47.933Z"
+      },
+      {
+        "label": "Confidential USDC balance",
+        "account": "0x4558bD8Bd0Af1b97166466C07007567413d2cc5a",
+        "contract": "0x7c5BF43B851c1dff1a4feE8dB225b87f2C223639",
+        "handle": "0xb688106a0d4a2a9d3778910670734a934ce2deb659ff0000000000aa36a70500",
+        "value": "2500000000",
+        "decimals": 6,
+        "symbol": "cUSDC",
+        "disclosedAt": "2026-12-13T16:57:19.444Z"
+      },
+      {
+        "label": "Deposit in batch 2260",
+        "account": "0x4558bD8Bd0Af1b97166466C07007567413d2cc5a",
+        "contract": "0x5964855395836727Cf62E32d534B54Ccd855eB03",
+        "handle": "0xd0f5b57d19cb03be65a6a2ab68eaccf85089a7cb7cff0000000000aa36a70500",
+        "value": "2500000000",
+        "decimals": 6,
+        "symbol": "cUSDC",
+        "disclosedAt": "2026-12-13T16:57:19.493Z"
+      },
+      {
+        "label": "Confidential vault share balance",
+        "account": "0x4558bD8Bd0Af1b97166466C07007567413d2cc5a",
+        "contract": "0x9A4Ae4951A756B4742ba3a330911af6c1502eA70",
+        "handle": "0x3514b1b535013c7fab24669f8115d2a7c6f4cd7265ff0000000000aa36a70500",
+        "value": "2500000000",
+        "decimals": 6,
+        "symbol": "cbbqUSDC",
+        "disclosedAt": "2026-12-13T17:29:26.983Z"
+      },
+      {
+        "label": "Confidential vault share balance",
+        "account": "0x6BC91149Af9Ca7fDbf60A1375E2e4588b1b907eA",
+        "contract": "0x9A4Ae4951A756B4742ba3a330911af6c1502eA70",
+        "handle": "0x7f849169f1556404857c2f4dfa6f6234cca34f253bff0000000000aa36a70500",
+        "value": "13000000000",
+        "decimals": 6,
+        "symbol": "cbbqUSDC",
+        "disclosedAt": "2026-12-13T18:13:14.144Z"
+      },
+      {
+        "label": "Deposit in batch 2260",
+        "account": "0x6BC91149Af9Ca7fDbf60A1375E2e4588b1b907eA",
+        "contract": "0x5964855395836727Cf62E32d534B54Ccd855eB03",
+        "handle": "0x5bb5055a5f064305ad1cfdd625d7b367aeb942482aff0000000000aa36a70500",
+        "value": "10000000000",
+        "decimals": 6,
+        "symbol": "cUSDC",
+        "disclosedAt": "2026-12-13T18:13:14.238Z"
+      },
+      {
+        "label": "Confidential USDC balance",
+        "account": "0x6BC91149Af9Ca7fDbf60A1375E2e4588b1b907eA",
+        "contract": "0x7c5BF43B851c1dff1a4feE8dB225b87f2C223639",
+        "handle": "0x074d6fa5d9dff6802815a23c7648ec6c10bc5e998aff0000000000aa36a70500",
+        "value": "12000000000",
+        "decimals": 6,
+        "symbol": "cUSDC",
+        "disclosedAt": "2026-12-13T18:13:14.259Z"
+      }
+    ]
+  }
+}
