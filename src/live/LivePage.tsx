@@ -14,6 +14,7 @@ import { DecryptionPermitProvider } from "./DecryptionPermit";
 import { DecryptTab } from "./DecryptTab";
 import { DepositForm } from "./DepositForm";
 import { PositionLedger } from "./PositionLedger";
+import { recording } from "./recording";
 import { claimOf, depositsOf } from "./run";
 import { Steps, type Step } from "./Steps";
 import { MintForm, WrapForm } from "./TokenFunding";
@@ -68,7 +69,7 @@ function useTab() {
     window.history.replaceState(
       null,
       "",
-      next === "decrypt" ? "#decrypt" : window.location.pathname,
+      window.location.pathname + window.location.search + (next === "decrypt" ? "#decrypt" : ""),
     );
     setTab(next);
     window.scrollTo({ top: 0 });
@@ -90,6 +91,13 @@ function Live() {
           You will use a real wallet and send real Sepolia transactions. Your wallet asks you to
           approve each one.
         </p>
+        {recording && (
+          <p className="note warn">
+            Recording mode. Every amount you decrypt here is saved in this browser as voluntarily
+            disclosed demo data, and goes into Export JSON. Open <code>/live?record=off</code> to
+            leave it.
+          </p>
+        )}
       </div>
       <div className="tabs" role="tablist" aria-label="Sections">
         {TABS.map((item) => (

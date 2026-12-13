@@ -5,6 +5,7 @@ import { buildExport, downloadExport } from "../records/export";
 import { clearRecord, useRecord } from "../records/store";
 import type { TransactionRecord, TransactionType } from "../records/types";
 import { AddressLink, TxLink } from "../ui/links";
+import { recording } from "./recording";
 
 const TITLES: Record<TransactionType, string> = {
   mint: "Mint test USDC",
@@ -69,11 +70,13 @@ export function TransactionHistory() {
           </table>
         </div>
       )}
-      {!isEmpty && <DemoReadiness />}
+      {recording && !isEmpty && <DemoReadiness />}
       <div className="actions">
-        <button disabled={isEmpty} onClick={() => downloadExport(record)}>
-          Export JSON
-        </button>
+        {recording && (
+          <button disabled={isEmpty} onClick={() => downloadExport(record)}>
+            Export JSON
+          </button>
+        )}
         {confirmClear ? (
           <>
             <button
@@ -97,8 +100,12 @@ export function TransactionHistory() {
       </div>
       <p className="quiet-text">
         {confirmClear
-          ? "This removes the list and your disclosed values from this browser. Export them first if you need them. Nothing changes on-chain."
-          : `Saved in this browser only, for every wallet you use here. It holds public data and ${record.disclosed.length} amount${record.disclosed.length === 1 ? "" : "s"} you chose to disclose, never keys or signatures.`}
+          ? recording
+            ? "This removes the list and the amounts saved for the demo from this browser. Export them first if you need them. Nothing changes on-chain."
+            : "This removes the list from this browser. Nothing changes on-chain."
+          : recording
+            ? `Saved in this browser only, for every wallet you use here. It holds public data and ${record.disclosed.length} amount${record.disclosed.length === 1 ? "" : "s"} decrypted in recording mode, never keys or signatures.`
+            : "Saved in this browser only, for every wallet you use here. It holds public transaction data, never amounts, keys or signatures."}
       </p>
     </section>
   );

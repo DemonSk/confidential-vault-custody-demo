@@ -122,7 +122,8 @@ _The app supports every step below, and the settlement steps of milestone 4. Ite
 - [ ] Make the final run from scratch, preferably with two new test wallets, and export it
 - [ ] Fetch all seven transaction receipts by hash
 - [ ] Record hashes, blocks, timestamps, senders, handles, the batch total and the exchange rate
-- [ ] Record wallet A's decrypted shares, marked as deliberately disclosed for the demo
+- [x] Recording mode (`/live?record`): amounts decrypted there are saved as voluntarily disclosed demo data; visitors see no disclosure or export tools
+- [ ] Record wallet A's decrypted deposit and shares in recording mode
 - [ ] Record the unauthorized result, including the ACL reads
 - [ ] Add the transaction hashes to the README
 

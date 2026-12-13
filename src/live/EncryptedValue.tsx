@@ -1,10 +1,12 @@
 import { useDecryptValues } from "@zama-fhe/react-sdk";
+import { useEffect } from "react";
 import { zeroHash, type Address, type Hex } from "viem";
 import { TOKEN_DECIMALS } from "../config/vault";
 import { formatAmount } from "../lib/format";
-import { discloseValue, removeDisclosedValue, useRecord } from "../records/store";
+import { discloseValue, useRecord } from "../records/store";
 import { Opened } from "../ui/Ledger";
 import { useDecryptionPermit } from "./DecryptionPermit";
+import { recording } from "./recording";
 import { ErrorNote } from "./ui";
 
 /**
@@ -48,11 +50,28 @@ export function EncryptedValue({
     contractAddress,
   );
   const { disclosed } = useRecord();
+  const isDisclosed =
+    handle !== undefined &&
+    disclosed.some((item) => item.handle === handle && item.account === account);
+
+  // In recording mode, the owner opted in to disclose every amount they decrypt for the demo.
+  useEffect(() => {
+    if (!recording || value === undefined || handle === undefined || isDisclosed) return;
+    discloseValue({
+      label,
+      account,
+      contract: contractAddress,
+      handle,
+      value: value.toString(),
+      decimals: TOKEN_DECIMALS,
+      symbol,
+      disclosedAt: new Date().toISOString(),
+    });
+  }, [value, handle, isDisclosed, label, account, contractAddress, symbol]);
 
   if (handle === undefined) return <>Loading…</>;
   if (!exists) return <>Nothing yet</>;
 
-  const isDisclosed = disclosed.some((item) => item.handle === handle && item.account === account);
   return (
     <div className="encrypted-value">
       {value !== undefined ? (
@@ -64,30 +83,6 @@ export function EncryptedValue({
       ) : (
         <span>{authorized ? "Encrypted" : "Needs your authorization"}</span>
       )}
-      {value !== undefined &&
-        (isDisclosed ? (
-          <button className="link" onClick={() => removeDisclosedValue(handle, account)}>
-            Disclosed. Undo
-          </button>
-        ) : (
-          <button
-            className="link"
-            onClick={() =>
-              discloseValue({
-                label,
-                account,
-                contract: contractAddress,
-                handle,
-                value: value.toString(),
-                decimals: TOKEN_DECIMALS,
-                symbol,
-                disclosedAt: new Date().toISOString(),
-              })
-            }
-          >
-            Disclose for the demo
-          </button>
-        ))}
       {error && !isFetching && (
         <>
           <ErrorNote error={error} />

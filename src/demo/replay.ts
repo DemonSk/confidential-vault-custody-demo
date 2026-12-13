@@ -177,8 +177,8 @@ function gapsOf(parts: Parts): string[] {
     parts.settlement("dispatch") && parts.settlement("finalize") && parts.settlement("claim"),
     "Wait for settlement until the shares are delivered",
   );
-  need(parts.disclosedDeposit, "Disclose the deposit amount");
-  need(parts.disclosedShares, "Disclose the vault shares");
+  need(parts.disclosedDeposit, "Decrypt the deposit amount in recording mode");
+  need(parts.disclosedShares, "Decrypt the vault shares in recording mode");
   need(parts.refusal, "Let the second wallet try to decrypt these shares");
   need(parts.hasGrants, "Keep the live page open until it has read the access grants");
   return gaps;

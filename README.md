@@ -120,6 +120,7 @@ npm run dev                  # http://localhost:5173
 | `/` | Recorded demo. Needs no wallet and makes no blockchain, relayer or SDK requests |
 | `/live` | Live deposit on Sepolia with your own wallet. The wallet button at the top right connects, switches account and disconnects |
 | `/live#decrypt` | Decrypt your shares, try another wallet's shares and be refused, check the permission on Etherscan, and optionally send a transfer attempt that fails on-chain |
+| `/live?record` | Recording mode for the person recording the demo run: amounts decrypted there are saved as voluntarily disclosed demo data, and the readiness check and Export JSON are shown. It lasts for the browser tab's session; `/live?record=off` ends it |
 
 | Command | Purpose |
 | --- | --- |
@@ -134,7 +135,7 @@ npm run dev                  # http://localhost:5173
 
 Use test wallets that never held real funds. The application never asks for a private key. The SDK's decryption key and signed permits stay in memory, so a page reload asks for one new signature.
 
-**Transaction record.** The app saves each transaction's public data in the browser's local storage and exports it as JSON. Decrypted values are added only when the user chooses to disclose them, in a separate section marked as voluntarily disclosed.
+**Transaction record.** The app saves each transaction's public data in the browser's local storage and exports it as JSON. Decrypted values are saved only in recording mode (`/live?record`), which the person recording the demo opens on purpose: every amount the wallet decrypts there goes into a separate section marked as voluntarily disclosed. Visitors on `/live` never have amounts saved, and do not see the export tools.
 
 **Replacing the recorded demo.** The demo reads one file, `src/demo/run.json`, which is an unedited export from the live page. Under the transaction list, the live page shows what a recording still needs. When nothing is missing:
 

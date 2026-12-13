@@ -144,15 +144,6 @@ export function discloseValue(value: DisclosedValue) {
   }));
 }
 
-export function removeDisclosedValue(handle: Hex, account: Address) {
-  update((current) => ({
-    ...current,
-    disclosed: current.disclosed.filter(
-      (item) => !(item.handle === handle && item.account === account),
-    ),
-  }));
-}
-
 /** Starts an empty record. On-chain data is not affected. */
 export function clearRecord() {
   update(() => ({ ...EMPTY }));
