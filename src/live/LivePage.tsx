@@ -91,13 +91,6 @@ function Live() {
           You will use a real wallet and send real Sepolia transactions. Your wallet asks you to
           approve each one.
         </p>
-        {recording && (
-          <p className="note warn">
-            Recording mode. Every amount you decrypt here is saved in this browser as voluntarily
-            disclosed demo data, and goes into Export JSON. Open <code>/live?record=off</code> to
-            leave it.
-          </p>
-        )}
       </div>
       <div className="tabs" role="tablist" aria-label="Sections">
         {TABS.map((item) => (
