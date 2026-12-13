@@ -1,7 +1,8 @@
 # Halverd Custody × Zama: Confidential Vault Integration
 
 > **Hosted application:** https://halverd-custody-demo.pages.dev (recorded demo) · [/live](https://halverd-custody-demo.pages.dev/live) (live on Sepolia)
-> **Presentation video:** _pending recording_
+>
+> The site is new, so MetaMask may show a phishing warning for it. The recorded demo needs no wallet; for the live page, Rabby showed no warning.
 
 A web application that lets an institutional custody customer deposit stablecoins into a yield vault on Ethereum Sepolia while keeping the individual deposit amount and position encrypted on-chain.
 
@@ -13,9 +14,17 @@ A web application that lets an institutional custody customer deposit stablecoin
 | [APPROACH.md](APPROACH.md) | Decisions, risks, SDK feedback and AI usage |
 | [PLAN.md](PLAN.md) | Milestones, acceptance criteria and presentation outline |
 
-## The partner
+## The partner, and what was adapted for them
 
 **Halverd Custody** is a fictional institutional digital asset custodian. Its customers are funds, corporate treasuries and market makers. The name was checked against existing companies and is used only for this demonstration.
+
+What was adapted for Halverd, and why:
+
+- **Amounts are hidden; identities are not, and the app says so.** A fund or treasury mostly needs its position sizes and the size of its moves kept from competitors and counterparties. Confidential vaults hide amounts, but addresses, timing and the chosen vault stay public. Every step of the demo shows both columns, "Everyone sees" and "The customer sees", so no customer is surprised by what is public.
+- **Two depositors share the recorded batch.** The batch total is decrypted publicly, so a batch with a single depositor reveals that deposit. The recorded run puts a second wallet in the same batch, and [the limits section](#confidentiality-guarantees-and-limits) explains why.
+- **Who can decrypt each value is shown, not just claimed.** A custodian's risk and compliance teams ask this first. For every encrypted value, the demo lists the access grants recorded on-chain and the transaction that made them, shows a second wallet being refused, and explains how to check the same permission on Etherscan.
+- **It speaks Halverd's language.** Deposit, settle and shares replace protocol terms, and "encrypted reference" replaces "handle". The technical detail sits one click away, in the Etherscan links.
+- **A browser wallet stands in for Halverd's signer.** In production, Halverd's customers would not hold a wallet. Halverd's custody infrastructure would sign the deposit from an address Halverd controls, so Halverd's address, not the customer's, would receive the shares and hold the decryption right on the access list. Halverd's backend would sign the decryption request itself, Zama's network would still check the access list, and each customer would simply see their balance in Halverd's app. If Halverd pooled customers in one omnibus address, the chain would show only Halverd's total, and Halverd's own records would split it between customers. The demo uses a browser wallet instead, so that every transaction is the presenter's own and can be checked on Etherscan. A custody backend, with its key management, gas funding and abuse protection, is outside the scope of this assignment.
 
 ## Problem and solution
 

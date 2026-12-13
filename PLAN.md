@@ -1,6 +1,6 @@
 # Plan
 
-**Run strategy:** the batch 2212 deposits are a rehearsal. The final run starts from scratch while recording the presentation, and demo mode is published from that run. Demo mode is built against the rehearsal export first, so the final export only replaces one data file. Deployment comes last, with both the live page and the demo page.
+**Run strategy (done):** the batch 2212 deposits were a rehearsal. The final run was recorded with the presentation on 13 December 2026, in batch 2260, and demo mode replays it. The rehearsal export was used to build demo mode first, so the final export only replaced one data file.
 
 Target: about **five focused hours**, excluding batch waiting time.
 
@@ -153,7 +153,7 @@ _The app supports every step below, and the settlement steps of milestone 4. Ite
 - [x] Deploy one site to Cloudflare Pages with a live page (connect, mint, wrap, deposit, decrypt) and a demo page
 - [ ] Repeat a live deposit on the deployed site
 - [ ] Optional: add a Content Security Policy that includes the RPC, relayer and FHE key storage hosts
-- [ ] Replace every pending section in the README
+- [x] Replace every pending section in the README
 - [ ] Complete the friction and AI sections in APPROACH.md
 
 **Outcome:** a public application with accurate documentation.
@@ -167,7 +167,7 @@ _The app supports every step below, and the settlement steps of milestone 4. Ite
 
 - [ ] Check the batch timing, then join a few minutes before dispatch becomes possible
 - [x] Record the presentation
-- [ ] Add the video link to the README
+- [x] Send the video link with the submission (it is not in the README)
 - [ ] Review the repository as if seeing it for the first time
 
 **Outcome:** the submission is complete.
